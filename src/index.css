@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    --walnut-deep: #14100D;
+    --walnut: #1E1713;
+    --walnut-card: #241C17;
+    --walnut-elevated: #2D231D;
+    --forest-deep: #14241D;
+    --forest: #1C3329;
+    --forest-soft: #274437;
+    --ivory: #F5EFE4;
+    --ivory-muted: #D5C9B4;
+    --antique-gold: #C9A45C;
+    --border-walnut: #42342B;
+    --dusty-rose: #D49A9A;
+    --sage: #87A88D;
+  }
+
+  html {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: #14100D;
+    color: #F5EFE4;
+    overflow-x: hidden;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-color: #14100D;
+    background-image:
+      radial-gradient(circle at 14% 10%, rgba(28, 51, 41, 0.45) 0%, transparent 42%),
+      radial-gradient(circle at 86% 12%, rgba(201, 164, 92, 0.10) 0%, transparent 38%),
+      radial-gradient(circle at 50% 92%, rgba(45, 35, 29, 0.55) 0%, transparent 48%);
+  }
+
+  h1, h2, h3, h4, .font-serif-academic {
+    font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  }
+
+  .font-mono-code {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #C9A45C;
+    outline-offset: 2px;
+  }
+
+  input,
+  select,
+  textarea {
+    color-scheme: dark;
+  }
+}
+
+@keyframes petalFloat {
+  0% {
+    transform: translateY(-10px) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(160px) rotate(220deg);
+    opacity: 0;
+  }
+}
+
+.animate-petal {
+  animation: petalFloat 3.4s ease-in-out forwards;
+}
