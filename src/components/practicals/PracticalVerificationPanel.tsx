@@ -13,6 +13,7 @@ import {
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import {
+  findDuplicateEvidence,
   formatFileSize,
   removeUnpreservedEvidence,
   uploadPrivateEvidence,
@@ -87,13 +88,21 @@ export function PracticalVerificationPanel({
 
   const handleUploadFile = async (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0 || !user) return;
+    const selected = fileList[0];
+    const duplicate = findDuplicateEvidence(draftEvidence, selected);
+    if (duplicate) {
+      setPanelError(
+        `"${selected.name}" is already attached to this draft submission.`
+      );
+      return;
+    }
     setUploading(true);
     setPanelError(null);
     setPanelSuccess(null);
     try {
       const nextVersionTag = `v${(submission?.current_version ?? 0) + 1}`;
       await uploadPrivateEvidence({
-        file: fileList[0],
+        file: selected,
         uploaderId: user.id,
         scope: 'practical',
         scopeFolder: `${activity.id}/${nextVersionTag}`,
@@ -103,7 +112,7 @@ export function PracticalVerificationPanel({
         activityId: activity.id,
       });
       setUploadCaption('');
-      setPanelSuccess(`Private evidence "${fileList[0].name}" uploaded securely.`);
+      setPanelSuccess(`Private evidence "${selected.name}" uploaded securely.`);
       await onRefresh();
     } catch (err) {
       setPanelError(err instanceof Error ? err.message : 'Upload failed.');
@@ -241,9 +250,9 @@ export function PracticalVerificationPanel({
     (status === 'awaiting_professor_review' || status === 'resubmitted');
 
   return (
-    <div className="rounded-2xl bg-[#1E1713] border border-[#42342B] p-5 sm:p-6 space-y-5">
+    <div className="academic-card rounded-2xl p-5 sm:p-6 space-y-5">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b border-[#42342B] pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b border-line pb-4">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <ActivityProposalBadge
@@ -252,14 +261,14 @@ export function PracticalVerificationPanel({
             />
             <PracticalStatusBadge status={status} />
           </div>
-          <h4 className="font-serif-academic text-2xl font-bold text-[#F5EFE4]">
+          <h4 className="font-serif-academic text-2xl font-bold text-forest">
             {activity.title}
           </h4>
-          <p className="text-sm text-[#D5C9B4]">{activity.description}</p>
+          <p className="text-sm text-muted">{activity.description}</p>
         </div>
         {submission && (
-          <div className="text-xs text-[#D5C9B4] sm:text-right shrink-0 space-y-0.5">
-            <p className="font-semibold text-[#F5EFE4]">Version: v{submission.current_version}</p>
+          <div className="text-xs text-muted sm:text-right shrink-0 space-y-0.5">
+            <p className="font-semibold text-ink">Version: v{submission.current_version}</p>
             {submission.latest_submitted_at && (
               <p>Submitted: {new Date(submission.latest_submitted_at).toLocaleString()}</p>
             )}
@@ -267,7 +276,7 @@ export function PracticalVerificationPanel({
               <p>Reviewed: {new Date(submission.latest_reviewed_at).toLocaleString()}</p>
             )}
             {submission.fully_verified_at && (
-              <p className="text-[#BFE6CB] font-semibold">
+              <p className="text-forest font-semibold">
                 Fully Verified: {new Date(submission.fully_verified_at).toLocaleDateString()}
               </p>
             )}
@@ -277,31 +286,31 @@ export function PracticalVerificationPanel({
 
       {/* Instructions & Criteria */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="p-4 rounded-xl bg-[#241C17]/80 border border-[#42342B]">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#D5C9B4] mb-1.5">
+        <div className="p-4 rounded-xl bg-ivory-muted border border-line">
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
             Activity Instructions
           </p>
-          <p className="text-sm text-[#F5EFE4] leading-relaxed">{activity.instructions}</p>
+          <p className="text-sm text-ink leading-relaxed">{activity.instructions}</p>
         </div>
 
-        <div className="p-4 rounded-xl bg-[#241C17]/80 border border-[#42342B]">
+        <div className="p-4 rounded-xl bg-ivory-muted border border-line">
           <div className="flex items-center justify-between gap-2 mb-1.5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#D5C9B4]">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted">
               {activity.approval_status === 'approved_by_professor'
                 ? 'Approved Assessment Criteria'
                 : 'Proposed Assessment Criteria (Awaiting Professor Approval)'}
             </p>
           </div>
-          <ul className="space-y-1 text-xs text-[#F5EFE4]">
+          <ul className="space-y-1 text-xs text-ink">
             {activity.proposed_assessment_criteria.map((c) => (
               <li key={c} className="flex items-start gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#87A88D] shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-moss shrink-0 mt-0.5" />
                 <span>{c}</span>
               </li>
             ))}
           </ul>
           {activity.professor_activity_notes && (
-            <p className="mt-2 pt-2 border-t border-[#42342B] text-xs text-[#87A88D]">
+            <p className="mt-2 pt-2 border-t border-line text-xs text-forest">
               <strong>Professor Note:</strong> {activity.professor_activity_notes}
             </p>
           )}
@@ -310,11 +319,11 @@ export function PracticalVerificationPanel({
 
       {/* Professor Control to Approve Proposed Activity */}
       {role === 'professor' && activity.approval_status !== 'approved_by_professor' && (
-        <div className="p-4 rounded-xl bg-[#332717]/80 border border-[#C9A45C]/60 space-y-3">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#E8CF96]">
+        <div className="p-4 rounded-xl bg-[var(--status-warning-bg)] border border-[var(--status-warning-border)] space-y-3">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--status-warning-text)]">
             Professor Action: Approve Proposed Syllabus Activity
           </p>
-          <p className="text-xs text-[#D5C9B4]">
+          <p className="text-xs text-muted">
             The original syllabus does not prescribe specific practical exercises. Approve this
             proposed activity and its assessment criteria before or alongside student verification.
           </p>
@@ -324,12 +333,12 @@ export function PracticalVerificationPanel({
               value={profActivityNote}
               onChange={(e) => setProfActivityNote(e.target.value)}
               placeholder="Optional professor note on activity criteria..."
-              className="flex-1 px-3 py-2 rounded-xl bg-[#1E1713] border border-[#42342B] text-xs"
+              className="academic-input flex-1 px-3 py-2 rounded-xl text-xs"
             />
             <button
               type="button"
               onClick={() => handleProfessorActivityApproval('approved_by_professor')}
-              className="px-4 py-2 rounded-xl bg-[#1C3329] border border-[#C9A45C]/55 text-[#F5EFE4] text-xs font-medium hover:bg-[#274437]"
+              className="btn-moss px-4 py-2 rounded-xl text-xs font-semibold"
             >
               Approve Proposed Activity
             </button>
@@ -342,15 +351,15 @@ export function PracticalVerificationPanel({
         <div
           className={`p-3.5 rounded-xl border ${
             latestVersion && data.studentVerifications.some((sv) => sv.version_id === latestVersion.id)
-              ? 'bg-[#163826]/75 border-[#87A88D]/60'
-              : 'bg-[#241C17]/70 border-[#42342B]'
+              ? 'bg-[var(--status-success-bg)] border-[var(--status-success-border)]'
+              : 'bg-ivory-muted border-line'
           }`}
         >
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#F5EFE4] flex items-center gap-1.5">
-            <ClipboardCheck className="w-4 h-4 text-[#87A88D]" />
+          <p className="text-xs font-semibold uppercase tracking-wider text-forest flex items-center gap-1.5">
+            <ClipboardCheck className="w-4 h-4 text-moss" />
             Stage 1: Student Self-Verification
           </p>
-          <p className="text-xs text-[#D5C9B4] mt-1">
+          <p className="text-xs text-muted mt-1">
             {latestVersion && data.studentVerifications.some((sv) => sv.version_id === latestVersion.id)
               ? `Confirmed ready on v${latestVersion.version_number}`
               : 'Pending student evidence, checklist & reflection'}
@@ -360,15 +369,15 @@ export function PracticalVerificationPanel({
         <div
           className={`p-3.5 rounded-xl border ${
             status === 'fully_verified'
-              ? 'bg-[#163826]/90 border-[#87A88D]'
-              : 'bg-[#241C17]/70 border-[#42342B]'
+              ? 'bg-[var(--status-success-bg)] border-[var(--status-success-border)]'
+              : 'bg-ivory-muted border-line'
           }`}
         >
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#F5EFE4] flex items-center gap-1.5">
-            <ShieldCheck className="w-4 h-4 text-[#C9A45C]" />
+          <p className="text-xs font-semibold uppercase tracking-wider text-forest flex items-center gap-1.5">
+            <ShieldCheck className="w-4 h-4 text-moss" />
             Stage 2: Professor Verification
           </p>
-          <p className="text-xs text-[#D5C9B4] mt-1">
+          <p className="text-xs text-muted mt-1">
             {status === 'fully_verified'
               ? 'Officially complete (Approved by Professor)'
               : status === 'revision_required'
@@ -379,13 +388,13 @@ export function PracticalVerificationPanel({
       </div>
 
       {panelError && (
-        <div className="p-3.5 rounded-xl bg-[#3F1F22] border border-[#D49A9A] text-[#F6C8CA] text-xs flex items-start gap-2">
+        <div className="p-3.5 rounded-xl bg-[var(--status-danger-bg)] border border-[var(--status-danger-border)] text-[var(--status-danger-text)] text-xs flex items-start gap-2">
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{panelError}</span>
         </div>
       )}
       {panelSuccess && (
-        <div className="p-3.5 rounded-xl bg-[#163826] border border-[#87A88D] text-[#BFE6CB] text-xs flex items-start gap-2">
+        <div className="p-3.5 rounded-xl bg-[var(--status-success-bg)] border border-[var(--status-success-border)] text-[var(--status-success-text)] text-xs flex items-start gap-2">
           <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{panelSuccess}</span>
         </div>
@@ -393,18 +402,18 @@ export function PracticalVerificationPanel({
 
       {/* STUDENT STAGE 1 SUBMISSION & SELF-VERIFICATION FORM */}
       {studentCanSubmit && (
-        <div className="p-5 rounded-2xl bg-[#241C17]/85 border border-[#42342B] space-y-4">
-          <h5 className="font-serif-academic text-xl font-bold text-[#F5EFE4]">
+        <div className="p-5 rounded-2xl bg-ivory-muted border border-line space-y-4">
+          <h5 className="font-serif-academic text-xl font-bold text-forest">
             {status === 'revision_required'
               ? `Resubmit Practical (Version v${(submission?.current_version ?? 0) + 1}) — Stage 1 Self-Verification`
               : 'Submit Practical & Complete Stage 1 Self-Verification'}
           </h5>
 
           {/* Private Evidence Upload */}
-          <div className="p-4 rounded-xl bg-[#1E1713] border border-[#42342B] space-y-3">
+          <div className="p-4 rounded-xl bg-card border border-line space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#D5C9B4] flex items-center gap-1.5">
-                <Lock className="w-3.5 h-3.5 text-[#87A88D]" />
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted flex items-center gap-1.5">
+                <Lock className="w-3.5 h-3.5 text-moss" />
                 Upload Private Evidence (Images, PDF, Certificates, DOCX • Max 15 MB)
               </p>
             </div>
@@ -412,7 +421,7 @@ export function PracticalVerificationPanel({
               <select
                 value={uploadCategory}
                 onChange={(e) => setUploadCategory(e.target.value as EvidenceCategory)}
-                className="px-3 py-2 rounded-xl bg-[#241C17]/80 border border-[#42342B] text-xs"
+                className="academic-input px-3 py-2 rounded-xl text-xs"
               >
                 <option value="practical_evidence">Practical Evidence</option>
                 <option value="assignment">Assignment File</option>
@@ -425,12 +434,12 @@ export function PracticalVerificationPanel({
                 value={uploadCaption}
                 onChange={(e) => setUploadCaption(e.target.value)}
                 placeholder="Optional caption..."
-                className="sm:col-span-2 px-3 py-2 rounded-xl bg-[#241C17]/80 border border-[#42342B] text-xs"
+                className="academic-input sm:col-span-2 px-3 py-2 rounded-xl text-xs"
               />
             </div>
 
-            <label className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl border-2 border-dashed border-[#87A88D]/60 bg-[#1E1713] hover:bg-[#241C17] cursor-pointer text-xs font-medium text-[#87A88D] transition">
-              <Upload className="w-4 h-4" />
+            <label className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl border-2 border-dashed border-sage-mist bg-sage-soft/50 hover:bg-sage-soft cursor-pointer text-xs font-semibold text-forest transition">
+              <Upload className="w-4 h-4 text-moss" />
               <span>{uploading ? 'Uploading privately...' : 'Choose Evidence File to Upload'}</span>
               <input
                 type="file"
@@ -443,27 +452,27 @@ export function PracticalVerificationPanel({
 
             {draftEvidence.length > 0 && (
               <div className="space-y-1.5 pt-2">
-                <p className="text-xs font-medium text-[#F5EFE4]">
+                <p className="text-xs font-medium text-ink">
                   Attached files for this submission ({draftEvidence.length}):
                 </p>
                 {draftEvidence.map((f) => (
                   <div
                     key={f.id}
-                    className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-[#241C17] border border-[#42342B] text-xs"
+                    className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-ivory-muted border border-line text-xs"
                   >
                     <button
                       type="button"
                       onClick={() => setPreviewFile(f)}
-                      className="flex items-center gap-2 text-left text-[#F5EFE4] hover:underline truncate"
+                      className="flex items-center gap-2 text-left text-ink hover:underline truncate"
                     >
-                      <FileText className="w-3.5 h-3.5 text-[#87A88D] shrink-0" />
+                      <FileText className="w-3.5 h-3.5 text-moss shrink-0" />
                       <span className="truncate">{f.original_filename}</span>
-                      <span className="text-[#D5C9B4] shrink-0">({formatFileSize(f.file_size_bytes)})</span>
+                      <span className="text-muted shrink-0">({formatFileSize(f.file_size_bytes)})</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => handleDeleteDraft(f)}
-                      className="p-1 text-[#F6C8CA] hover:bg-[#3F1F22] rounded"
+                      className="p-1 text-[var(--status-danger-text)] hover:bg-[var(--status-danger-bg)] rounded"
                       aria-label="Remove draft file"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -477,18 +486,18 @@ export function PracticalVerificationPanel({
           {/* Completion Date & Summary */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#D5C9B4] mb-1">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
                 Completion Date
               </label>
               <input
                 type="date"
                 value={completionDate}
                 onChange={(e) => setCompletionDate(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-[#1E1713] border border-[#42342B] text-sm"
+                className="academic-input w-full px-3 py-2 rounded-xl text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#D5C9B4] mb-1">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
                 Submission Summary Note
               </label>
               <input
@@ -496,20 +505,20 @@ export function PracticalVerificationPanel({
                 value={summaryNotes}
                 onChange={(e) => setSummaryNotes(e.target.value)}
                 placeholder="Brief note on what this version includes..."
-                className="w-full px-3 py-2 rounded-xl bg-[#1E1713] border border-[#42342B] text-sm"
+                className="academic-input w-full px-3 py-2 rounded-xl text-sm"
               />
             </div>
           </div>
 
           {/* Self-Assessment Checklist */}
           <div className="space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#D5C9B4]">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted">
               Stage 1 Self-Assessment Checklist
             </p>
             {checklist.map((item, idx) => (
               <label
                 key={item.label}
-                className="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#1E1713] border border-[#42342B] text-xs text-[#F5EFE4] cursor-pointer"
+                className="flex items-start gap-2.5 p-2.5 rounded-xl bg-card border border-line text-xs text-ink cursor-pointer"
               >
                 <input
                   type="checkbox"
@@ -519,7 +528,7 @@ export function PracticalVerificationPanel({
                       prev.map((p, i) => (i === idx ? { ...p, checked: e.target.checked } : p))
                     )
                   }
-                  className="mt-0.5 accent-[#C9A45C]"
+                  className="mt-0.5 accent-[#6F7F4E]"
                 />
                 <span>{item.label}</span>
               </label>
@@ -528,7 +537,7 @@ export function PracticalVerificationPanel({
 
           {/* Student Reflection */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#D5C9B4] mb-1">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
               Student Self-Verification Reflection (Required)
             </label>
             <textarea
@@ -536,16 +545,16 @@ export function PracticalVerificationPanel({
               value={reflection}
               onChange={(e) => setReflection(e.target.value)}
               placeholder="Reflect on what you practised, concepts applied, and any questions for your professor..."
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#1E1713] border border-[#42342B] text-sm"
+              className="academic-input w-full px-3.5 py-2.5 rounded-xl text-sm"
             />
           </div>
 
-          <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[#163826]/70 border border-[#87A88D]/50 text-xs font-medium text-[#BFE6CB] cursor-pointer">
+          <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[var(--status-success-bg)] border border-[var(--status-success-border)] text-xs font-medium text-[var(--status-success-text)] cursor-pointer">
             <input
               type="checkbox"
               checked={confirmedReady}
               onChange={(e) => setConfirmedReady(e.target.checked)}
-              className="mt-0.5 accent-[#C9A45C]"
+              className="mt-0.5 accent-[#6F7F4E]"
             />
             <span>
               I confirm that I completed this practical exercise honestly and this submission is ready
@@ -557,7 +566,7 @@ export function PracticalVerificationPanel({
             type="button"
             disabled={submittingStage1}
             onClick={handleStage1Submit}
-            className="min-h-[42px] px-5 py-2.5 rounded-xl bg-[#1C3329] border border-[#C9A45C]/55 text-[#F5EFE4] text-sm font-medium hover:bg-[#274437] disabled:opacity-50 transition"
+            className="btn-moss min-h-[42px] px-5 py-2.5 rounded-xl text-sm font-semibold disabled:opacity-50 transition"
           >
             {submittingStage1 ? 'Submitting Version...' : 'Submit & Complete Stage 1 Self-Verification'}
           </button>
@@ -566,22 +575,22 @@ export function PracticalVerificationPanel({
 
       {/* PROFESSOR STAGE 2 VERIFICATION FORM */}
       {professorCanReview && (
-        <div className="p-5 rounded-2xl bg-[#241C17]/90 border-2 border-[#C9A45C]/60 space-y-4">
-          <h5 className="font-serif-academic text-xl font-bold text-[#F5EFE4] flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-[#C9A45C]" />
+        <div className="p-5 rounded-2xl bg-sage-soft/55 border-2 border-moss/60 space-y-4">
+          <h5 className="font-serif-academic text-xl font-bold text-forest flex items-center gap-2">
+            <ShieldCheck className="w-5 h-5 text-moss" />
             Stage 2 Professor Verification (Reviewing Version v{submission?.current_version})
           </h5>
 
           <div className="space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#D5C9B4]">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted">
               Evaluate Against Assessment Criteria
             </p>
             {criteriaEval.map((c, idx) => (
               <div
                 key={c.criterion}
-                className="p-3 rounded-xl bg-[#1E1713] border border-[#42342B] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                className="p-3 rounded-xl bg-card border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
               >
-                <label className="flex items-center gap-2 text-[#F5EFE4] font-medium cursor-pointer">
+                <label className="flex items-center gap-2 text-ink font-medium cursor-pointer">
                   <input
                     type="checkbox"
                     checked={c.met}
@@ -590,7 +599,7 @@ export function PracticalVerificationPanel({
                         prev.map((item, i) => (i === idx ? { ...item, met: e.target.checked } : item))
                       )
                     }
-                    className="accent-[#C9A45C]"
+                    className="accent-[#6F7F4E]"
                   />
                   <span>{c.criterion}</span>
                 </label>
@@ -603,35 +612,37 @@ export function PracticalVerificationPanel({
                     )
                   }
                   placeholder="Optional criterion note..."
-                  className="px-2.5 py-1.5 rounded-lg bg-[#241C17]/80 border border-[#42342B] text-xs sm:w-56"
+                  className="academic-input px-2.5 py-1.5 rounded-lg text-xs sm:w-56"
                 />
               </div>
             ))}
           </div>
 
           <div className="flex flex-wrap gap-3">
-            <label className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#163826]/80 border border-[#87A88D] text-xs font-semibold text-[#BFE6CB] cursor-pointer">
+            <label className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--status-success-bg)] border border-[var(--status-success-border)] text-xs font-semibold text-[var(--status-success-text)] cursor-pointer">
               <input
                 type="radio"
                 name={`decision-${activity.id}`}
                 checked={profDecision === 'approved'}
                 onChange={() => setProfDecision('approved')}
+                className="accent-[#6F7F4E]"
               />
               Approve — Mark Fully Verified
             </label>
-            <label className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#3F1F22]/85 border border-[#D49A9A] text-xs font-semibold text-[#F6C8CA] cursor-pointer">
+            <label className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--status-danger-bg)] border border-[var(--status-danger-border)] text-xs font-semibold text-[var(--status-danger-text)] cursor-pointer">
               <input
                 type="radio"
                 name={`decision-${activity.id}`}
                 checked={profDecision === 'revision_required'}
                 onChange={() => setProfDecision('revision_required')}
+                className="accent-[#8A2C2C]"
               />
               Request Revisions
             </label>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#D5C9B4] mb-1">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
               Written Professor Feedback (Required)
             </label>
             <textarea
@@ -639,7 +650,7 @@ export function PracticalVerificationPanel({
               value={profFeedback}
               onChange={(e) => setProfFeedback(e.target.value)}
               placeholder="Provide constructive academic feedback or specific revision guidance..."
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#1E1713] border border-[#42342B] text-sm"
+              className="academic-input w-full px-3.5 py-2.5 rounded-xl text-sm"
             />
           </div>
 
@@ -647,7 +658,7 @@ export function PracticalVerificationPanel({
             type="button"
             disabled={submittingStage2}
             onClick={handleStage2Verify}
-            className="min-h-[42px] px-5 py-2.5 rounded-xl bg-[#1C3329] border border-[#C9A45C]/55 text-[#F5EFE4] text-sm font-medium hover:bg-[#274437] disabled:opacity-50 transition"
+            className="btn-moss min-h-[42px] px-5 py-2.5 rounded-xl text-sm font-semibold disabled:opacity-50 transition"
           >
             {submittingStage2 ? 'Recording Verification...' : 'Record Stage 2 Verification'}
           </button>
@@ -656,8 +667,8 @@ export function PracticalVerificationPanel({
 
       {/* VERSION, EVIDENCE & VERIFICATION HISTORY */}
       {versions.length > 0 && (
-        <div className="space-y-3 pt-2 border-t border-[#42342B]">
-          <h5 className="font-serif-academic text-lg font-bold text-[#F5EFE4]">
+        <div className="space-y-3 pt-2 border-t border-line">
+          <h5 className="font-serif-academic text-lg font-bold text-forest">
             Submission Versions, Private Evidence &amp; Verification History
           </h5>
           <div className="space-y-3">
@@ -669,10 +680,10 @@ export function PracticalVerificationPanel({
               return (
                 <div
                   key={ver.id}
-                  className="p-4 rounded-xl bg-[#241C17]/80 border border-[#42342B] space-y-2.5 text-xs"
+                  className="p-4 rounded-xl bg-ivory-muted border border-line space-y-2.5 text-xs"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-semibold text-[#F5EFE4]">
+                    <span className="font-semibold text-ink">
                       Version v{ver.version_number} •{' '}
                       {new Date(ver.submitted_at).toLocaleString()}
                     </span>
@@ -680,17 +691,17 @@ export function PracticalVerificationPanel({
                   </div>
 
                   {ver.summary_notes && (
-                    <p className="text-[#D5C9B4]">
-                      <strong>Summary:</strong> {ver.summary_notes}
+                    <p className="text-muted">
+                      <strong className="text-ink">Summary:</strong> {ver.summary_notes}
                     </p>
                   )}
 
                   {sv && (
-                    <div className="p-2.5 rounded-lg bg-[#1E1713] border border-[#42342B]">
-                      <p className="font-semibold text-[#87A88D]">
+                    <div className="p-2.5 rounded-lg bg-card border border-line">
+                      <p className="font-semibold text-forest">
                         Stage 1 Student Self-Verification (Completed {sv.completion_date})
                       </p>
-                      <p className="text-[#F5EFE4] mt-1">{sv.reflection}</p>
+                      <p className="text-ink mt-1">{sv.reflection}</p>
                     </div>
                   )}
 
@@ -701,9 +712,9 @@ export function PracticalVerificationPanel({
                           key={f.id}
                           type="button"
                           onClick={() => setPreviewFile(f)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1E1713] border border-[#42342B] text-[#F5EFE4] hover:border-[#87A88D]"
+                          className="btn-outline-sage inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg"
                         >
-                          <Eye className="w-3.5 h-3.5 text-[#87A88D]" />
+                          <Eye className="w-3.5 h-3.5 text-moss" />
                           <span className="truncate max-w-[200px]">{f.original_filename}</span>
                         </button>
                       ))}
@@ -714,15 +725,15 @@ export function PracticalVerificationPanel({
                     <div
                       className={`p-2.5 rounded-lg border ${
                         pv.decision === 'approved'
-                          ? 'bg-[#163826]/80 border-[#87A88D]'
-                          : 'bg-[#3F1F22]/85 border-[#D49A9A]'
+                          ? 'bg-[var(--status-success-bg)] border-[var(--status-success-border)] text-[var(--status-success-text)]'
+                          : 'bg-[var(--status-danger-bg)] border-[var(--status-danger-border)] text-[var(--status-danger-text)]'
                       }`}
                     >
-                      <p className="font-semibold text-[#F5EFE4]">
+                      <p className="font-semibold">
                         Stage 2 Professor Review ({pv.decision === 'approved' ? 'Approved' : 'Revision Requested'}) •{' '}
                         {new Date(pv.reviewed_at).toLocaleString()}
                       </p>
-                      <p className="text-[#F5EFE4] mt-1">{pv.feedback_summary}</p>
+                      <p className="text-ink mt-1">{pv.feedback_summary}</p>
                     </div>
                   )}
                 </div>
@@ -733,17 +744,19 @@ export function PracticalVerificationPanel({
       )}
 
       {submissionFeedback.length > 0 && (
-        <div className="pt-2 border-t border-[#42342B] space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#D5C9B4]">
+        <div className="pt-2 border-t border-line space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted">
             Feedback Timeline
           </p>
           {submissionFeedback.map((fb) => (
-            <div key={fb.id} className="p-3 rounded-xl bg-[#241C17]/70 border border-[#42342B] text-xs">
-              <div className="flex justify-between text-[#D5C9B4] mb-1">
-                <span className="font-semibold uppercase">{fb.feedback_type.replace(/_/g, ' ')}</span>
+            <div key={fb.id} className="p-3 rounded-xl bg-ivory-muted border border-line text-xs">
+              <div className="flex justify-between text-muted mb-1">
+                <span className="font-semibold uppercase text-forest">
+                  {fb.feedback_type.replace(/_/g, ' ')}
+                </span>
                 <span>{new Date(fb.created_at).toLocaleString()}</span>
               </div>
-              <p className="text-[#F5EFE4]">{fb.comment_text}</p>
+              <p className="text-ink">{fb.comment_text}</p>
             </div>
           ))}
         </div>

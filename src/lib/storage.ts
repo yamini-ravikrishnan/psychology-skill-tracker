@@ -92,11 +92,37 @@ export async function uploadPrivateEvidence(params: UploadEvidenceParams): Promi
   return data as EvidenceFile;
 }
 
+export function findDuplicateEvidence<
+  T extends Pick<EvidenceFile, 'original_filename' | 'file_size_bytes' | 'mime_type'>
+>(existingFiles: T[], file: Pick<File, 'name' | 'size' | 'type'>): T | null {
+  const normalizedTarget = file.name.trim().toLowerCase();
+  return (
+    existingFiles.find(
+      (existing) =>
+        existing.original_filename.trim().toLowerCase() === normalizedTarget &&
+        existing.file_size_bytes === file.size &&
+        existing.mime_type === file.type
+    ) ?? null
+  );
+}
+
+// Session-only in-memory signed URL cache (never persisted to localStorage or SW cache)
+const signedUrlCache = new Map<string, { url: string; expiresAt: number }>();
+
+export function clearSignedUrlCache(): void {
+  signedUrlCache.clear();
+}
+
 export async function createPrivateSignedUrl(
   storagePath: string,
   expiresInSeconds = 1800
 ): Promise<string> {
   if (!supabase) throw new Error('Supabase client is not configured.');
+
+  const cached = signedUrlCache.get(storagePath);
+  if (cached && Date.now() + 60_000 < cached.expiresAt) {
+    return cached.url;
+  }
 
   const { data, error } = await supabase.storage
     .from('academic-evidence')
@@ -105,6 +131,11 @@ export async function createPrivateSignedUrl(
   if (error || !data?.signedUrl) {
     throw new Error(`Unable to generate private signed URL: ${error?.message ?? 'Unknown error'}`);
   }
+
+  signedUrlCache.set(storagePath, {
+    url: data.signedUrl,
+    expiresAt: Date.now() + expiresInSeconds * 1000,
+  });
 
   return data.signedUrl;
 }
@@ -118,6 +149,7 @@ export async function removeUnpreservedEvidence(file: EvidenceFile): Promise<voi
   const { error: dbErr } = await supabase.from('evidence_files').delete().eq('id', file.id);
   if (dbErr) throw new Error(dbErr.message);
 
+  signedUrlCache.delete(file.storage_path);
   await supabase.storage.from(file.storage_bucket).remove([file.storage_path]);
 }
 

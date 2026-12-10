@@ -52,12 +52,12 @@ function AuthenticatedApp() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#14100D] flex items-center justify-center p-6">
+      <div className="min-h-screen bg-ivory flex items-center justify-center p-6">
         <div className="text-center space-y-2">
-          <p className="font-serif-academic text-2xl font-bold text-[#F5EFE4]">
+          <p className="font-serif-academic text-2xl font-bold text-forest">
             Opening Academic Journal...
           </p>
-          <p className="text-xs text-[#D5C9B4]">
+          <p className="text-xs text-muted">
             Loading verified syllabus, practical records, and private evidence metadata.
           </p>
         </div>
@@ -67,14 +67,14 @@ function AuthenticatedApp() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-[#14100D] flex items-center justify-center p-6">
-        <div className="max-w-md w-full p-6 rounded-2xl bg-[#3F1F22] border border-[#D49A9A] text-[#F6C8CA] space-y-3">
-          <h2 className="font-serif-academic text-2xl font-bold text-[#F5EFE4]">Unable to Load Tracker</h2>
+      <div className="min-h-screen bg-ivory flex items-center justify-center p-6">
+        <div className="max-w-md w-full p-6 rounded-2xl bg-[var(--status-danger-bg)] border border-[var(--status-danger-border)] text-[var(--status-danger-text)] space-y-3">
+          <h2 className="font-serif-academic text-2xl font-bold text-ink">Unable to Load Tracker</h2>
           <p className="text-sm">{error}</p>
           <button
             type="button"
             onClick={refresh}
-            className="px-4 py-2 rounded-xl bg-[#1C3329] border border-[#C9A45C]/60 text-[#F5EFE4] text-xs font-medium"
+            className="btn-moss px-4 py-2 rounded-xl text-xs font-medium"
           >
             Retry Connection
           </button>
@@ -105,7 +105,7 @@ function AuthenticatedApp() {
     <AppShell>
       <Suspense
         fallback={
-          <div className="p-8 text-center font-serif-academic text-xl text-[#D5C9B4]">
+          <div className="p-8 text-center font-serif-academic text-xl text-muted">
             Loading section...
           </div>
         }
@@ -171,8 +171,8 @@ function AppRouter() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#14100D] flex items-center justify-center p-6">
-        <p className="font-serif-academic text-2xl text-[#F5EFE4]">
+      <div className="min-h-screen bg-ivory flex items-center justify-center p-6">
+        <p className="font-serif-academic text-2xl text-forest">
           Verifying academic session...
         </p>
       </div>

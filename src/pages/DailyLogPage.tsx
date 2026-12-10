@@ -13,7 +13,11 @@ import {
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
-import { removeUnpreservedEvidence, uploadPrivateEvidence } from '../lib/storage';
+import {
+  findDuplicateEvidence,
+  removeUnpreservedEvidence,
+  uploadPrivateEvidence,
+} from '../lib/storage';
 import type { TrackerDataset } from '../hooks/useTrackerData';
 import type { DailyLearningLog, EvidenceFile } from '../types/database';
 import { EvidencePreviewModal } from '../components/ui/EvidencePreviewModal';
@@ -128,12 +132,18 @@ export function DailyLogPage({
 
   const handleAttachEvidence = async (logId: string, files: FileList | null) => {
     if (!files || files.length === 0 || !user || role !== 'student') return;
+    const selected = files[0];
+    const logFiles = data.evidenceFiles.filter((e) => e.daily_log_id === logId);
+    if (findDuplicateEvidence(logFiles, selected)) {
+      setErrorMsg(`"${selected.name}" is already attached to this log entry.`);
+      return;
+    }
     setUploadingForLogId(logId);
     setErrorMsg(null);
     try {
       const logObj = data.dailyLogs.find((l) => l.id === logId);
       await uploadPrivateEvidence({
-        file: files[0],
+        file: selected,
         uploaderId: user.id,
         scope: 'logs',
         scopeFolder: logId,
@@ -164,14 +174,14 @@ export function DailyLogPage({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <p className="text-xs uppercase tracking-[0.18em] text-[#D49A9A] font-semibold flex items-center gap-1.5">
+          <p className="text-xs uppercase tracking-[0.18em] text-moss font-semibold flex items-center gap-1.5">
             <Feather className="w-4 h-4" />
             Daily Study Journal &amp; Accountability
           </p>
-          <h2 className="font-serif-academic text-3xl sm:text-4xl font-bold text-[#F5EFE4] mt-1">
+          <h2 className="font-serif-academic text-3xl sm:text-4xl font-bold text-forest mt-1">
             Daily Learning Log
           </h2>
-          <p className="text-sm text-[#D5C9B4] mt-1">
+          <p className="text-sm text-muted mt-1">
             Record daily practice, conceptual insights, and difficulties. Every edit automatically
             preserves a tamper-proof snapshot in the entry&apos;s edit history.
           </p>
@@ -180,7 +190,7 @@ export function DailyLogPage({
           <button
             type="button"
             onClick={startNew}
-            className="inline-flex items-center gap-2 min-h-[42px] px-4 py-2.5 rounded-xl bg-[#1C3329] border border-[#C9A45C]/55 text-[#F5EFE4] text-sm font-medium hover:bg-[#274437] shrink-0"
+            className="btn-moss inline-flex items-center gap-2 min-h-[42px] px-4 py-2.5 rounded-xl text-sm font-semibold shrink-0"
           >
             <Plus className="w-4 h-4" />
             New Journal Entry
@@ -189,7 +199,7 @@ export function DailyLogPage({
       </div>
 
       {errorMsg && (
-        <div className="p-3.5 rounded-xl bg-[#3F1F22] border border-[#D49A9A] text-[#F6C8CA] text-sm">
+        <div className="p-3.5 rounded-xl bg-[var(--status-danger-bg)] border border-[var(--status-danger-border)] text-[var(--status-danger-text)] text-sm">
           {errorMsg}
         </div>
       )}
@@ -198,16 +208,16 @@ export function DailyLogPage({
       {showForm && role === 'student' && (
         <form
           onSubmit={handleSubmit}
-          className="p-6 rounded-3xl bg-[#241C17] border border-[#42342B] space-y-4"
+          className="academic-card p-6 rounded-3xl space-y-4"
         >
           <div className="flex items-center justify-between">
-            <h3 className="font-serif-academic text-2xl font-bold text-[#F5EFE4]">
+            <h3 className="font-serif-academic text-2xl font-bold text-forest">
               {editingId ? 'Edit Daily Log Entry (Previous Version Preserved)' : 'New Daily Log Entry'}
             </h3>
             <button
               type="button"
               onClick={() => setShowForm(false)}
-              className="p-1.5 rounded-lg hover:bg-[#2D231D]"
+              className="p-1.5 rounded-lg hover:bg-sage-soft text-muted"
             >
               <X className="w-4 h-4" />
             </button>
@@ -215,7 +225,7 @@ export function DailyLogPage({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#D5C9B4] mb-1">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
                 Date
               </label>
               <input
@@ -223,17 +233,17 @@ export function DailyLogPage({
                 required
                 value={form.log_date}
                 onChange={(e) => setForm({ ...form, log_date: e.target.value })}
-                className="w-full px-3 py-2 rounded-xl bg-[#1E1713] border border-[#42342B] text-sm"
+                className="academic-input w-full px-3 py-2 rounded-xl text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#D5C9B4] mb-1">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
                 Linked Session (Optional)
               </label>
               <select
                 value={form.session_id}
                 onChange={(e) => setForm({ ...form, session_id: e.target.value })}
-                className="w-full px-3 py-2 rounded-xl bg-[#1E1713] border border-[#42342B] text-sm"
+                className="academic-input w-full px-3 py-2 rounded-xl text-sm"
               >
                 <option value="">General Study / Unlinked</option>
                 {data.sessions.map((s) => (
@@ -244,7 +254,7 @@ export function DailyLogPage({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#D5C9B4] mb-1">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
                 Practice Duration (Minutes)
               </label>
               <input
@@ -256,13 +266,13 @@ export function DailyLogPage({
                 onChange={(e) =>
                   setForm({ ...form, practice_duration_minutes: Number(e.target.value) })
                 }
-                className="w-full px-3 py-2 rounded-xl bg-[#1E1713] border border-[#42342B] text-sm"
+                className="academic-input w-full px-3 py-2 rounded-xl text-sm"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#D5C9B4] mb-1">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
               Skill / Topic Studied
             </label>
             <input
@@ -271,13 +281,13 @@ export function DailyLogPage({
               value={form.skill_topic}
               onChange={(e) => setForm({ ...form, skill_topic: e.target.value })}
               placeholder="e.g., Classical conditioning & extinction schedules"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#1E1713] border border-[#42342B] text-sm"
+              className="academic-input w-full px-3.5 py-2.5 rounded-xl text-sm"
             />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#D5C9B4] mb-1">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
                 Activities Performed
               </label>
               <textarea
@@ -285,11 +295,11 @@ export function DailyLogPage({
                 value={form.activities_performed}
                 onChange={(e) => setForm({ ...form, activities_performed: e.target.value })}
                 placeholder="Reading, flashcards, diagramming, case notes..."
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#1E1713] border border-[#42342B] text-sm"
+                className="academic-input w-full px-3.5 py-2.5 rounded-xl text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#D5C9B4] mb-1">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
                 Concepts Understood
               </label>
               <textarea
@@ -297,11 +307,11 @@ export function DailyLogPage({
                 value={form.concepts_understood}
                 onChange={(e) => setForm({ ...form, concepts_understood: e.target.value })}
                 placeholder="What clicked clearly today?"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#1E1713] border border-[#42342B] text-sm"
+                className="academic-input w-full px-3.5 py-2.5 rounded-xl text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#D5C9B4] mb-1">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
                 Difficulties Encountered
               </label>
               <textarea
@@ -309,11 +319,11 @@ export function DailyLogPage({
                 value={form.difficulties_encountered}
                 onChange={(e) => setForm({ ...form, difficulties_encountered: e.target.value })}
                 placeholder="Topics needing clarification or extra review..."
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#1E1713] border border-[#42342B] text-sm"
+                className="academic-input w-full px-3.5 py-2.5 rounded-xl text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#D5C9B4] mb-1">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
                 Personal Reflection
               </label>
               <textarea
@@ -321,7 +331,7 @@ export function DailyLogPage({
                 value={form.personal_reflection}
                 onChange={(e) => setForm({ ...form, personal_reflection: e.target.value })}
                 placeholder="How do you feel about your learning progress today?"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#1E1713] border border-[#42342B] text-sm"
+                className="academic-input w-full px-3.5 py-2.5 rounded-xl text-sm"
               />
             </div>
           </div>
@@ -329,7 +339,7 @@ export function DailyLogPage({
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-2 min-h-[42px] px-5 py-2.5 rounded-xl bg-[#1C3329] border border-[#C9A45C]/55 text-[#F5EFE4] text-sm font-medium hover:bg-[#274437] disabled:opacity-50"
+            className="btn-moss inline-flex items-center gap-2 min-h-[42px] px-5 py-2.5 rounded-xl text-sm font-semibold disabled:opacity-50"
           >
             <Save className="w-4 h-4" />
             {saving ? 'Saving Entry...' : editingId ? 'Save Changes & Record Edit History' : 'Save Log Entry'}
@@ -339,11 +349,11 @@ export function DailyLogPage({
 
       {/* Journal Entries List */}
       {data.dailyLogs.length === 0 ? (
-        <div className="p-8 rounded-2xl bg-[#241C17]/80 border border-[#42342B] text-center space-y-2">
-          <p className="font-serif-academic text-2xl font-bold text-[#F5EFE4]">
+        <div className="academic-card p-8 rounded-2xl text-center space-y-2">
+          <p className="font-serif-academic text-2xl font-bold text-forest">
             Your Daily Learning Journal is ready
           </p>
-          <p className="text-sm text-[#D5C9B4]">
+          <p className="text-sm text-muted">
             {role === 'student'
               ? 'Click "New Journal Entry" to record your first day of psychology study.'
               : 'No daily learning log entries have been recorded by the student yet.'}
@@ -360,25 +370,25 @@ export function DailyLogPage({
             return (
               <article
                 key={log.id}
-                className="p-5 sm:p-6 rounded-2xl bg-[#1E1713] border border-[#42342B] space-y-4"
+                className="academic-card p-5 sm:p-6 rounded-2xl space-y-4"
               >
-                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#42342B] pb-3">
+                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line pb-3">
                   <div>
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#D5C9B4]">
-                      <span className="font-mono-code font-medium text-[#F5EFE4]">{log.log_date}</span>
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
+                      <span className="font-mono-code font-medium text-ink">{log.log_date}</span>
                       <span>•</span>
                       <span className="inline-flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5 text-[#87A88D]" />
+                        <Clock className="w-3.5 h-3.5 text-moss" />
                         {log.practice_duration_minutes} mins
                       </span>
                       {linkedSession && (
                         <>
                           <span>•</span>
-                          <span className="text-[#87A88D] font-medium">{linkedSession.title}</span>
+                          <span className="text-forest font-medium">{linkedSession.title}</span>
                         </>
                       )}
                     </div>
-                    <h3 className="font-serif-academic text-2xl font-bold text-[#F5EFE4] mt-1">
+                    <h3 className="font-serif-academic text-2xl font-bold text-forest mt-1">
                       {log.skill_topic}
                     </h3>
                   </div>
@@ -388,7 +398,7 @@ export function DailyLogPage({
                       <button
                         type="button"
                         onClick={() => setExpandedHistoryId(isHistOpen ? null : log.id)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#241C17] border border-[#42342B] text-xs font-medium text-[#D5C9B4]"
+                        className="btn-outline-sage inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-muted"
                       >
                         <History className="w-3.5 h-3.5" />
                         {edits.length} Edit{edits.length > 1 ? 's' : ''}
@@ -396,8 +406,8 @@ export function DailyLogPage({
                     )}
                     {role === 'student' && (
                       <>
-                        <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#241C17] border border-[#42342B] text-xs font-medium text-[#87A88D] cursor-pointer hover:bg-[#2D231D]">
-                          <Paperclip className="w-3.5 h-3.5" />
+                        <label className="btn-outline-sage inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-forest cursor-pointer">
+                          <Paperclip className="w-3.5 h-3.5 text-moss" />
                           {uploadingForLogId === log.id ? 'Uploading...' : 'Attach Evidence'}
                           <input
                             type="file"
@@ -409,7 +419,7 @@ export function DailyLogPage({
                         <button
                           type="button"
                           onClick={() => startEdit(log)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1C3329] border border-[#C9A45C]/50 text-[#F5EFE4] text-xs font-medium hover:bg-[#274437]"
+                          className="btn-moss inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
                           Edit
@@ -420,35 +430,35 @@ export function DailyLogPage({
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-                  <div className="p-3.5 rounded-xl bg-[#241C17]/75 border border-[#42342B]">
-                    <p className="text-[11px] uppercase tracking-wider font-semibold text-[#D5C9B4] mb-1">
+                  <div className="p-3.5 rounded-xl bg-ivory-muted border border-line">
+                    <p className="text-[11px] uppercase tracking-wider font-semibold text-muted mb-1">
                       Activities Performed
                     </p>
-                    <p className="text-[#F5EFE4] whitespace-pre-wrap">
+                    <p className="text-ink whitespace-pre-wrap">
                       {log.activities_performed || '—'}
                     </p>
                   </div>
-                  <div className="p-3.5 rounded-xl bg-[#241C17]/75 border border-[#42342B]">
-                    <p className="text-[11px] uppercase tracking-wider font-semibold text-[#D5C9B4] mb-1">
+                  <div className="p-3.5 rounded-xl bg-ivory-muted border border-line">
+                    <p className="text-[11px] uppercase tracking-wider font-semibold text-muted mb-1">
                       Concepts Understood
                     </p>
-                    <p className="text-[#F5EFE4] whitespace-pre-wrap">
+                    <p className="text-ink whitespace-pre-wrap">
                       {log.concepts_understood || '—'}
                     </p>
                   </div>
-                  <div className="p-3.5 rounded-xl bg-[#241C17]/75 border border-[#42342B]">
-                    <p className="text-[11px] uppercase tracking-wider font-semibold text-[#D49A9A] mb-1">
+                  <div className="p-3.5 rounded-xl bg-ivory-muted border border-line">
+                    <p className="text-[11px] uppercase tracking-wider font-semibold text-[var(--status-danger-text)] mb-1">
                       Difficulties Encountered
                     </p>
-                    <p className="text-[#F5EFE4] whitespace-pre-wrap">
+                    <p className="text-ink whitespace-pre-wrap">
                       {log.difficulties_encountered || 'None noted'}
                     </p>
                   </div>
-                  <div className="p-3.5 rounded-xl bg-[#241C17]/75 border border-[#42342B]">
-                    <p className="text-[11px] uppercase tracking-wider font-semibold text-[#87A88D] mb-1">
+                  <div className="p-3.5 rounded-xl bg-sage-soft/55 border border-sage-mist/70">
+                    <p className="text-[11px] uppercase tracking-wider font-semibold text-forest mb-1">
                       Personal Reflection
                     </p>
-                    <p className="text-[#F5EFE4] whitespace-pre-wrap">
+                    <p className="text-ink whitespace-pre-wrap">
                       {log.personal_reflection || '—'}
                     </p>
                   </div>
@@ -459,21 +469,21 @@ export function DailyLogPage({
                     {attachments.map((f) => (
                       <div
                         key={f.id}
-                        className="inline-flex items-center gap-1 rounded-lg bg-[#241C17] border border-[#42342B] text-xs text-[#F5EFE4] overflow-hidden"
+                        className="inline-flex items-center gap-1 rounded-lg bg-ivory-muted border border-line text-xs text-ink overflow-hidden"
                       >
                         <button
                           type="button"
                           onClick={() => setPreviewFile(f)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 hover:bg-[#2D231D]/80"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 hover:bg-sage-soft"
                         >
-                          <Eye className="w-3.5 h-3.5 text-[#87A88D]" />
+                          <Eye className="w-3.5 h-3.5 text-moss" />
                           {f.original_filename}
                         </button>
                         {role === 'student' && !f.is_preserved_version && (
                           <button
                             type="button"
                             onClick={() => handleDeleteAttachment(f)}
-                            className="px-2 py-1.5 text-[#F6C8CA] hover:bg-[#3F1F22] border-l border-[#42342B]"
+                            className="px-2 py-1.5 text-[var(--status-danger-text)] hover:bg-[var(--status-danger-bg)] border-l border-line"
                             aria-label={`Remove ${f.original_filename}`}
                             title="Delete unpreserved attachment"
                           >
@@ -486,21 +496,21 @@ export function DailyLogPage({
                 )}
 
                 {isHistOpen && edits.length > 0 && (
-                  <div className="p-4 rounded-xl bg-[#2D231D]/70 border border-[#42342B] space-y-2.5">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-[#D5C9B4]">
+                  <div className="p-4 rounded-xl bg-sand-soft/75 border border-sand space-y-2.5">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-forest">
                       Preserved Edit History
                     </p>
                     {edits.map((ed) => (
-                      <div key={ed.id} className="p-3 rounded-lg bg-[#1E1713] border border-[#42342B] text-xs space-y-1">
-                        <div className="flex justify-between text-[#D5C9B4]">
-                          <strong>Snapshot before Edit #{ed.edit_number}</strong>
+                      <div key={ed.id} className="p-3 rounded-lg bg-card border border-line text-xs space-y-1">
+                        <div className="flex justify-between text-muted">
+                          <strong className="text-ink">Snapshot before Edit #{ed.edit_number}</strong>
                           <span>Edited {new Date(ed.edited_at).toLocaleString()}</span>
                         </div>
-                        <p className="text-[#F5EFE4]">
+                        <p className="text-ink">
                           <strong>Topic:</strong> {ed.previous_snapshot.skill_topic} ({ed.previous_snapshot.practice_duration_minutes} mins)
                         </p>
                         {ed.previous_snapshot.personal_reflection && (
-                          <p className="text-[#D5C9B4]">
+                          <p className="text-muted">
                             <strong>Previous reflection:</strong> {ed.previous_snapshot.personal_reflection}
                           </p>
                         )}

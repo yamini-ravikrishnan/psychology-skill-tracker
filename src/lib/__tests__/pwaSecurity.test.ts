@@ -22,8 +22,9 @@ describe('PWA configuration and offline security boundaries', () => {
     expect(swSource).toContain("matchPrecache('/offline.html')");
   });
 
-  it('provides a styled Dark Academia offline fallback page', () => {
+  it('provides a styled Moss & Sage offline fallback page', () => {
     expect(offlineHtml).toContain('Connection Unavailable');
-    expect(offlineHtml).toContain('#14241D');
+    expect(offlineHtml).toContain('#1F3D2E');
+    expect(offlineHtml).toContain('#F7F6F0');
   });
 });

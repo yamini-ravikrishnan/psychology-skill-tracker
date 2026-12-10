@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import type {
@@ -94,12 +94,23 @@ const emptyDataset: TrackerDataset = {
 
 export function useTrackerData() {
   const { profile, role } = useAuth();
+  const profileId = profile?.id ?? null;
   const [data, setData] = useState<TrackerDataset>(emptyDataset);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const staticCacheRef = useRef<{
+    foundations: Foundation[];
+    weeks: Week[];
+    sessions: Session[];
+    topics: SessionTopic[];
+    objectives: LearningObjective[];
+    boostQuotes: DailyBoostQuote[];
+    boostLoaded: boolean;
+  } | null>(null);
 
   const refresh = useCallback(async () => {
-    if (!supabase || !profile) {
+    if (!supabase || !profileId) {
+      staticCacheRef.current = null;
       setLoading(false);
       return;
     }
@@ -107,13 +118,14 @@ export function useTrackerData() {
     setError(null);
 
     try {
-      const queries = [
+      const hasStaticCurriculum = Boolean(
+        staticCacheRef.current && staticCacheRef.current.foundations.length > 0
+      );
+      const needsBoostQuotes =
+        role === 'student' && !staticCacheRef.current?.boostLoaded;
+
+      const dynamicQueries = [
         supabase.from('profiles').select('*').order('role_code'),
-        supabase.from('foundations').select('*').order('foundation_number'),
-        supabase.from('weeks').select('*').order('week_number'),
-        supabase.from('sessions').select('*').order('session_number'),
-        supabase.from('session_topics').select('*').order('sort_order'),
-        supabase.from('learning_objectives').select('*').order('sort_order'),
         supabase.from('student_session_progress').select('*'),
         supabase.from('student_topic_progress').select('*'),
         supabase.from('session_completion_history').select('*').order('changed_at', { ascending: false }).limit(200),
@@ -129,57 +141,115 @@ export function useTrackerData() {
         supabase.from('weekly_memories').select('*'),
         supabase.from('weekly_reviews').select('*'),
         supabase.from('achievements').select('*').order('earned_at', { ascending: false }),
-        supabase.from('daily_boost_quotes').select('*').order('id'),
         supabase.from('audit_events').select('*').order('created_at', { ascending: false }).limit(150),
         supabase.from('custom_tasks').select('*').order('due_date', { ascending: true, nullsFirst: false }).order('created_at', { ascending: false }),
       ] as const;
 
-      const results = await Promise.all(queries);
-      const firstErr = results.find((r) => r.error)?.error;
-      if (firstErr) throw firstErr;
+      const [
+        dynamicResults,
+        staticResults,
+        quotesResult,
+        studentOnlyResults,
+      ] = await Promise.all([
+        Promise.all(dynamicQueries),
+        hasStaticCurriculum
+          ? Promise.resolve(null)
+          : Promise.all([
+              supabase.from('foundations').select('*').order('foundation_number'),
+              supabase.from('weeks').select('*').order('week_number'),
+              supabase.from('sessions').select('*').order('session_number'),
+              supabase.from('session_topics').select('*').order('sort_order'),
+              supabase.from('learning_objectives').select('*').order('sort_order'),
+            ] as const),
+        needsBoostQuotes
+          ? supabase.from('daily_boost_quotes').select('*').order('id')
+          : Promise.resolve(null),
+        role === 'student'
+          ? Promise.all([
+              supabase.from('jar_of_wins').select('*').order('created_at', { ascending: false }),
+              supabase.from('future_self_letters').select('*').order('revisit_date', { ascending: true }),
+            ] as const)
+          : Promise.resolve(null),
+      ]);
 
-      let jarWins: JarWin[] = [];
-      let futureLetters: FutureSelfLetter[] = [];
-      if (role === 'student') {
-        const [jarRes, lettersRes] = await Promise.all([
-          supabase.from('jar_of_wins').select('*').order('created_at', { ascending: false }),
-          supabase.from('future_self_letters').select('*').order('revisit_date', { ascending: true }),
-        ]);
-        if (jarRes.error) throw jarRes.error;
-        if (lettersRes.error) throw lettersRes.error;
-        jarWins = (jarRes.data ?? []) as JarWin[];
-        futureLetters = (lettersRes.data ?? []) as FutureSelfLetter[];
+      const firstDynErr = dynamicResults.find((r) => r.error)?.error;
+      if (firstDynErr) throw firstDynErr;
+      if (staticResults) {
+        const firstStaticErr = staticResults.find((r) => r.error)?.error;
+        if (firstStaticErr) throw firstStaticErr;
+      }
+      if (quotesResult?.error) throw quotesResult.error;
+      if (studentOnlyResults) {
+        if (studentOnlyResults[0].error) throw studentOnlyResults[0].error;
+        if (studentOnlyResults[1].error) throw studentOnlyResults[1].error;
       }
 
-      const profiles = (results[0].data ?? []) as Profile[];
+      const prevStatic = staticCacheRef.current;
+      const foundations = staticResults
+        ? ((staticResults[0].data ?? []) as Foundation[])
+        : (prevStatic?.foundations ?? []);
+      const weeks = staticResults
+        ? ((staticResults[1].data ?? []) as Week[])
+        : (prevStatic?.weeks ?? []);
+      const sessions = staticResults
+        ? ((staticResults[2].data ?? []) as Session[])
+        : (prevStatic?.sessions ?? []);
+      const topics = staticResults
+        ? ((staticResults[3].data ?? []) as SessionTopic[])
+        : (prevStatic?.topics ?? []);
+      const objectives = staticResults
+        ? ((staticResults[4].data ?? []) as LearningObjective[])
+        : (prevStatic?.objectives ?? []);
+      const boostQuotes = quotesResult
+        ? ((quotesResult.data ?? []) as DailyBoostQuote[])
+        : (prevStatic?.boostQuotes ?? []);
+
+      staticCacheRef.current = {
+        foundations,
+        weeks,
+        sessions,
+        topics,
+        objectives,
+        boostQuotes,
+        boostLoaded: Boolean(quotesResult || prevStatic?.boostLoaded),
+      };
+
+      const jarWins = studentOnlyResults
+        ? ((studentOnlyResults[0].data ?? []) as JarWin[])
+        : [];
+      const futureLetters = studentOnlyResults
+        ? ((studentOnlyResults[1].data ?? []) as FutureSelfLetter[])
+        : [];
+
+      const profiles = (dynamicResults[0].data ?? []) as Profile[];
 
       setData({
         profiles,
         studentProfile: profiles.find((p) => p.role_code === 'student') ?? null,
         professorProfile: profiles.find((p) => p.role_code === 'professor') ?? null,
-        foundations: (results[1].data ?? []) as Foundation[],
-        weeks: (results[2].data ?? []) as Week[],
-        sessions: (results[3].data ?? []) as Session[],
-        topics: (results[4].data ?? []) as SessionTopic[],
-        objectives: (results[5].data ?? []) as LearningObjective[],
-        sessionProgress: (results[6].data ?? []) as StudentSessionProgress[],
-        topicProgress: (results[7].data ?? []) as StudentTopicProgress[],
-        sessionHistory: (results[8].data ?? []) as SessionCompletionHistory[],
-        activities: (results[9].data ?? []) as PracticalActivity[],
-        submissions: (results[10].data ?? []) as PracticalSubmission[],
-        versions: (results[11].data ?? []) as SubmissionVersion[],
-        studentVerifications: (results[12].data ?? []) as StudentVerification[],
-        professorVerifications: (results[13].data ?? []) as ProfessorVerification[],
-        feedback: (results[14].data ?? []) as FeedbackEntry[],
-        dailyLogs: (results[15].data ?? []) as DailyLearningLog[],
-        dailyLogEdits: (results[16].data ?? []) as DailyLearningLogEdit[],
-        evidenceFiles: (results[17].data ?? []) as EvidenceFile[],
-        weeklyMemories: (results[18].data ?? []) as WeeklyMemory[],
-        weeklyReviews: (results[19].data ?? []) as WeeklyReview[],
-        achievements: (results[20].data ?? []) as Achievement[],
-        boostQuotes: (results[21].data ?? []) as DailyBoostQuote[],
-        auditEvents: (results[22].data ?? []) as AuditEvent[],
-        customTasks: (results[23].data ?? []) as CustomTask[],
+        foundations,
+        weeks,
+        sessions,
+        topics,
+        objectives,
+        sessionProgress: (dynamicResults[1].data ?? []) as StudentSessionProgress[],
+        topicProgress: (dynamicResults[2].data ?? []) as StudentTopicProgress[],
+        sessionHistory: (dynamicResults[3].data ?? []) as SessionCompletionHistory[],
+        activities: (dynamicResults[4].data ?? []) as PracticalActivity[],
+        submissions: (dynamicResults[5].data ?? []) as PracticalSubmission[],
+        versions: (dynamicResults[6].data ?? []) as SubmissionVersion[],
+        studentVerifications: (dynamicResults[7].data ?? []) as StudentVerification[],
+        professorVerifications: (dynamicResults[8].data ?? []) as ProfessorVerification[],
+        feedback: (dynamicResults[9].data ?? []) as FeedbackEntry[],
+        dailyLogs: (dynamicResults[10].data ?? []) as DailyLearningLog[],
+        dailyLogEdits: (dynamicResults[11].data ?? []) as DailyLearningLogEdit[],
+        evidenceFiles: (dynamicResults[12].data ?? []) as EvidenceFile[],
+        weeklyMemories: (dynamicResults[13].data ?? []) as WeeklyMemory[],
+        weeklyReviews: (dynamicResults[14].data ?? []) as WeeklyReview[],
+        achievements: (dynamicResults[15].data ?? []) as Achievement[],
+        boostQuotes,
+        auditEvents: (dynamicResults[16].data ?? []) as AuditEvent[],
+        customTasks: (dynamicResults[17].data ?? []) as CustomTask[],
         jarWins,
         futureLetters,
       });
@@ -188,7 +258,7 @@ export function useTrackerData() {
     } finally {
       setLoading(false);
     }
-  }, [profile, role]);
+  }, [profileId, role]);
 
   useEffect(() => {
     refresh();

@@ -205,45 +205,45 @@ export function ConservatoryPage({
 
   return (
     <div className="space-y-8">
-      <section className="rounded-3xl bg-[#241C17] border border-[#42342B] p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <section className="academic-card rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <p className="text-xs uppercase tracking-[0.18em] text-[#D49A9A] font-semibold">
+          <p className="text-xs uppercase tracking-[0.18em] text-moss font-semibold">
             Mindful Academic Encouragement (No Streak Pressure)
           </p>
-          <h2 className="font-serif-academic text-3xl sm:text-4xl font-bold text-[#F5EFE4] mt-1">
+          <h2 className="font-serif-academic text-3xl sm:text-4xl font-bold text-forest mt-1">
             Botanical Conservatory &amp; Wins
           </h2>
-          <p className="text-sm text-[#D5C9B4] mt-1">
+          <p className="text-sm text-muted mt-1">
             Every flower, milestone badge, level, and jar star reflects genuine study, reflection,
             and professor-verified growth.
           </p>
         </div>
         <Link
           to="/memories"
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1E1713] border border-[#42342B] text-xs font-semibold text-[#F5EFE4] hover:border-[#D49A9A] shrink-0"
+          className="btn-outline-sage inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold text-forest shrink-0"
         >
-          <Camera className="w-4 h-4 text-[#D49A9A]" />
+          <Camera className="w-4 h-4 text-moss" />
           Feature #8: Capture &amp; There You Are! →
         </Link>
       </section>
 
       {/* Feature 2: Today's Little Boost + Feature 5: Level-Up Journey */}
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="p-6 rounded-3xl bg-[#1E1713] border border-[#42342B] flex flex-col justify-between space-y-4">
+        <div className="academic-card p-6 rounded-3xl flex flex-col justify-between space-y-4">
           <div className="space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#D49A9A]">
+            <p className="text-xs font-semibold uppercase tracking-wider text-moss">
               2. Today&apos;s Little Boost
             </p>
-            <p className="font-serif-academic text-2xl italic text-[#F5EFE4] leading-relaxed">
+            <p className="font-serif-academic text-2xl italic text-ink leading-relaxed">
               &ldquo;{quote.quote_text}&rdquo;
             </p>
-            <p className="text-xs text-[#D5C9B4]">— {quote.attribution}</p>
+            <p className="text-xs text-muted">— {quote.attribution}</p>
           </div>
           {data.boostQuotes.length > 1 && (
             <button
               type="button"
               onClick={() => setQuoteIdx((v) => v + 1)}
-              className="self-start inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#241C17] border border-[#42342B] text-xs font-medium text-[#F5EFE4] hover:bg-[#2D231D]"
+              className="btn-outline-sage self-start inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               Rotate Encouragement
@@ -251,31 +251,31 @@ export function ConservatoryPage({
           )}
         </div>
 
-        <div className="p-6 rounded-3xl bg-[#1E1713] border border-[#42342B] space-y-4">
+        <div className="academic-card p-6 rounded-3xl space-y-4">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#87A88D] flex items-center gap-1.5">
+              <p className="text-xs font-semibold uppercase tracking-wider text-moss flex items-center gap-1.5">
                 <TrendingUp className="w-3.5 h-3.5" />
                 5. Level-Up Journey
               </p>
-              <h3 className="font-serif-academic text-2xl font-bold text-[#F5EFE4] mt-1">
+              <h3 className="font-serif-academic text-2xl font-bold text-forest mt-1">
                 Level {level.level}: {level.title}
               </h3>
-              <p className="text-xs text-[#D5C9B4]">{level.subtitle}</p>
+              <p className="text-xs text-muted">{level.subtitle}</p>
             </div>
-            <span className="px-3 py-1 rounded-full bg-[#332717] border border-[#C9A45C]/60 text-xs font-semibold text-[#E8CF96]">
+            <span className="px-3 py-1 rounded-full bg-sand-soft border border-sand text-xs font-semibold text-forest">
               {level.points} Scholar Pts
             </span>
           </div>
 
           <div className="space-y-1.5">
-            <div className="h-2.5 rounded-full bg-[#2D231D] overflow-hidden">
+            <div className="h-2.5 rounded-full bg-sage-soft overflow-hidden">
               <div
-                className="h-full bg-[#C9A45C] rounded-full transition-all"
+                className="h-full bg-moss rounded-full transition-all"
                 style={{ width: `${level.progressPercent}%` }}
               />
             </div>
-            <p className="text-xs text-[#D5C9B4]">
+            <p className="text-xs text-muted">
               {level.nextThreshold
                 ? `${level.progressPercent}% toward Level ${level.level + 1} (${level.nextThreshold} pts) — earned from verified practicals, sessions, logs & memories.`
                 : 'Highest Scholar Rank Achieved!'}
@@ -285,18 +285,18 @@ export function ConservatoryPage({
       </section>
 
       {/* Feature 3: Grow Your Own Garden */}
-      <section className="p-6 sm:p-7 rounded-3xl bg-[#241C17]/80 border border-[#42342B] space-y-4">
+      <section className="academic-card p-6 sm:p-7 rounded-3xl space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#87A88D] flex items-center gap-1.5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-moss flex items-center gap-1.5">
               <Flower2 className="w-4 h-4" />
               3. Grow Your Own Garden
             </p>
-            <h3 className="font-serif-academic text-2xl font-bold text-[#F5EFE4]">
+            <h3 className="font-serif-academic text-2xl font-bold text-forest">
               Your Learning Conservatory
             </h3>
           </div>
-          <span className="text-xs text-[#D5C9B4]">
+          <span className="text-xs text-muted font-medium">
             {flora.filter((p) => p.unlocked).length} / {flora.length} Botanical Specimens Sprouted
           </span>
         </div>
@@ -307,42 +307,42 @@ export function ConservatoryPage({
               key={plant.id}
               className={`p-4 rounded-2xl border text-center space-y-2 ${
                 plant.unlocked
-                  ? 'bg-[#1E1713] border-[#87A88D]/60'
-                  : 'bg-[#14100D]/80 border-[#42342B] opacity-75'
+                  ? 'bg-sage-soft/45 border-sage-mist'
+                  : 'bg-ivory-muted border-line opacity-75'
               }`}
             >
               <BotanicalPlantSVG stage={plant.bloomStage} accent={plant.accent} />
               <div>
-                <h4 className="font-serif-academic text-xl font-bold text-[#F5EFE4]">
+                <h4 className="font-serif-academic text-xl font-bold text-forest">
                   {plant.name}
                 </h4>
-                <p className="text-[11px] italic text-[#D5C9B4]">{plant.botanicalName}</p>
+                <p className="text-[11px] italic text-muted">{plant.botanicalName}</p>
               </div>
-              <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#241C17] border border-[#42342B] text-[#F5EFE4] capitalize">
+              <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-card border border-line text-ink capitalize">
                 Stage: {plant.bloomStage}
               </span>
-              <p className="text-xs text-[#D5C9B4]">{plant.unlockRequirement}</p>
+              <p className="text-xs text-muted">{plant.unlockRequirement}</p>
             </div>
           ))}
         </div>
       </section>
 
       {/* Feature 1 & 7: Tiny Wins Museum + Surprise Celebration */}
-      <section className="p-6 sm:p-7 rounded-3xl bg-[#1E1713] border border-[#42342B] space-y-4">
+      <section className="academic-card p-6 sm:p-7 rounded-3xl space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#C9A45C] flex items-center gap-1.5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-moss flex items-center gap-1.5">
               <Award className="w-4 h-4" />
               1. Tiny Wins Museum &amp; 7. Surprise Celebration
             </p>
-            <h3 className="font-serif-academic text-2xl font-bold text-[#F5EFE4]">
+            <h3 className="font-serif-academic text-2xl font-bold text-forest">
               Collected Milestone Badges ({data.achievements.length})
             </h3>
           </div>
         </div>
 
         {data.achievements.length === 0 ? (
-          <p className="text-sm text-[#D5C9B4]">
+          <p className="text-sm text-muted">
             Milestones unlock automatically when you complete your first journal entry, session,
             practical submission, professor verification, or weekly memory.
           </p>
@@ -351,24 +351,24 @@ export function ConservatoryPage({
             {data.achievements.map((ach) => (
               <div
                 key={ach.id}
-                className="p-4 rounded-2xl bg-[#332717]/75 border border-[#C9A45C]/50 flex flex-col justify-between gap-3"
+                className="p-4 rounded-2xl bg-sand-soft/65 border border-sand flex flex-col justify-between gap-3"
               >
                 <div>
-                  <div className="flex items-center justify-between text-xs text-[#E8CF96] mb-1">
+                  <div className="flex items-center justify-between text-xs text-moss mb-1">
                     <span className="uppercase tracking-wider font-semibold">{ach.category}</span>
                     <span>{new Date(ach.earned_at).toLocaleDateString()}</span>
                   </div>
-                  <h4 className="font-serif-academic text-xl font-bold text-[#F5EFE4]">
+                  <h4 className="font-serif-academic text-xl font-bold text-forest">
                     {ach.title}
                   </h4>
-                  <p className="text-xs text-[#D5C9B4] mt-1">{ach.description}</p>
+                  <p className="text-xs text-muted mt-1">{ach.description}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => onReplayCelebration(ach)}
-                  className="self-start inline-flex items-center gap-1 text-xs font-medium text-[#D49A9A] hover:underline"
+                  className="self-start inline-flex items-center gap-1 text-xs font-semibold text-forest hover:text-moss hover:underline"
                 >
-                  <Sparkles className="w-3.5 h-3.5" />
+                  <Sparkles className="w-3.5 h-3.5 text-moss" />
                   Celebrate Moment
                 </button>
               </div>
@@ -382,25 +382,25 @@ export function ConservatoryPage({
       {/* Feature 4: Jar of Wins & Feature 6: Dear Future Me */}
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Jar of Wins */}
-        <div className="p-6 rounded-3xl bg-[#1E1713] border border-[#42342B] space-y-4">
+        <div className="academic-card p-6 rounded-3xl space-y-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#C9A45C] flex items-center gap-1.5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-moss flex items-center gap-1.5">
               <Star className="w-4 h-4" />
               4. Jar of Wins ({data.jarWins.length} Stars)
             </p>
-            <h3 className="font-serif-academic text-2xl font-bold text-[#F5EFE4]">
+            <h3 className="font-serif-academic text-2xl font-bold text-forest">
               Apothecary Jar of Personal Wins
             </h3>
           </div>
 
-          <form onSubmit={handleAddWin} className="p-4 rounded-2xl bg-[#241C17]/80 border border-[#42342B] space-y-2.5">
+          <form onSubmit={handleAddWin} className="p-4 rounded-2xl bg-ivory-muted border border-line space-y-2.5">
             <input
               type="text"
               required
               value={winTitle}
               onChange={(e) => setWinTitle(e.target.value)}
               placeholder="A small or proud win to drop into your jar..."
-              className="w-full px-3 py-2 rounded-xl bg-[#1E1713] border border-[#42342B] text-sm"
+              className="academic-input w-full px-3 py-2 rounded-xl text-sm"
             />
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <input
@@ -408,15 +408,15 @@ export function ConservatoryPage({
                 value={winNote}
                 onChange={(e) => setWinNote(e.target.value)}
                 placeholder="Optional note..."
-                className="sm:col-span-2 px-3 py-2 rounded-xl bg-[#1E1713] border border-[#42342B] text-xs"
+                className="academic-input sm:col-span-2 px-3 py-2 rounded-xl text-xs"
               />
               <select
                 value={starColor}
                 onChange={(e) => setStarColor(e.target.value as JarWin['star_color'])}
-                className="px-3 py-2 rounded-xl bg-[#1E1713] border border-[#42342B] text-xs"
+                className="academic-input px-3 py-2 rounded-xl text-xs"
               >
-                <option value="antique_gold">Antique Gold Star</option>
-                <option value="dusty_rose">Dusty Rose Star</option>
+                <option value="antique_gold">Sand Gold Star</option>
+                <option value="dusty_rose">Terracotta Rose Star</option>
                 <option value="sage">Sage Green Star</option>
                 <option value="cream">Ivory Cream Star</option>
               </select>
@@ -425,7 +425,7 @@ export function ConservatoryPage({
               <button
                 type="submit"
                 disabled={savingWin}
-                className="px-4 py-2 rounded-xl bg-[#1C3329] border border-[#C9A45C]/55 text-[#F5EFE4] text-xs font-medium hover:bg-[#274437]"
+                className="btn-moss px-4 py-2 rounded-xl text-xs font-semibold"
               >
                 {savingWin ? 'Saving...' : editingWinId ? 'Save Star Changes' : 'Drop Star into Jar'}
               </button>
@@ -437,7 +437,7 @@ export function ConservatoryPage({
                     setWinTitle('');
                     setWinNote('');
                   }}
-                  className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#1E1713] border border-[#42342B] text-xs text-[#D5C9B4]"
+                  className="btn-outline-sage inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs"
                 >
                   <X className="w-3.5 h-3.5" /> Cancel
                 </button>
@@ -449,21 +449,23 @@ export function ConservatoryPage({
             {data.jarWins.map((w) => {
               const starFill =
                 w.star_color === 'dusty_rose'
-                  ? 'text-[#D49A9A]'
+                  ? 'text-[#B97B6C]'
                   : w.star_color === 'sage'
-                    ? 'text-[#87A88D]'
-                    : 'text-[#C9A45C]';
+                    ? 'text-[#6F7F4E]'
+                    : w.star_color === 'cream'
+                      ? 'text-[#B2B9AC]'
+                      : 'text-[#C8A85A]';
               return (
                 <div
                   key={w.id}
-                  className="p-3 rounded-xl bg-[#241C17]/75 border border-[#42342B] flex items-start justify-between gap-2.5"
+                  className="p-3 rounded-xl bg-ivory-muted border border-line flex items-start justify-between gap-2.5"
                 >
                   <div className="flex items-start gap-2.5 min-w-0">
                     <Star className={`w-4 h-4 shrink-0 mt-0.5 fill-current ${starFill}`} />
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-[#F5EFE4]">{w.win_title}</p>
-                      {w.win_note && <p className="text-xs text-[#D5C9B4]">{w.win_note}</p>}
-                      <p className="text-[10px] text-[#C4B79F] mt-0.5">
+                      <p className="text-sm font-medium text-ink">{w.win_title}</p>
+                      {w.win_note && <p className="text-xs text-muted">{w.win_note}</p>}
+                      <p className="text-[10px] text-muted mt-0.5">
                         {new Date(w.created_at).toLocaleDateString()}
                       </p>
                     </div>
@@ -472,7 +474,7 @@ export function ConservatoryPage({
                     <button
                       type="button"
                       onClick={() => handleEditWin(w)}
-                      className="p-1.5 rounded-lg hover:bg-[#2D231D] text-[#D5C9B4]"
+                      className="p-1.5 rounded-lg hover:bg-sage-soft text-muted hover:text-forest"
                       aria-label={`Edit win ${w.win_title}`}
                     >
                       <Edit3 className="w-3.5 h-3.5" />
@@ -480,7 +482,7 @@ export function ConservatoryPage({
                     <button
                       type="button"
                       onClick={() => handleDeleteWin(w.id)}
-                      className="p-1.5 rounded-lg hover:bg-[#3F1F22] text-[#F6C8CA]"
+                      className="p-1.5 rounded-lg hover:bg-[var(--status-danger-bg)] text-[var(--status-danger-text)]"
                       aria-label={`Delete win ${w.win_title}`}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -493,23 +495,23 @@ export function ConservatoryPage({
         </div>
 
         {/* Dear Future Me */}
-        <div className="p-6 rounded-3xl bg-[#1E1713] border border-[#42342B] space-y-4">
+        <div className="academic-card p-6 rounded-3xl space-y-4">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#D49A9A] flex items-center gap-1.5">
+              <p className="text-xs font-semibold uppercase tracking-wider text-moss flex items-center gap-1.5">
                 <Mail className="w-4 h-4" />
                 6. Dear Future Me
               </p>
-              <h3 className="font-serif-academic text-2xl font-bold text-[#F5EFE4]">
+              <h3 className="font-serif-academic text-2xl font-bold text-forest">
                 Private Time-Capsule Letters
               </h3>
             </div>
-            <span className="inline-flex items-center gap-1 text-[11px] text-[#87A88D]">
-              <Lock className="w-3 h-3" /> Student-Private
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-forest">
+              <Lock className="w-3 h-3 text-moss" /> Student-Private
             </span>
           </div>
 
-          <form onSubmit={handleWriteLetter} className="p-4 rounded-2xl bg-[#241C17]/80 border border-[#42342B] space-y-2.5">
+          <form onSubmit={handleWriteLetter} className="p-4 rounded-2xl bg-ivory-muted border border-line space-y-2.5">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <input
                 type="text"
@@ -517,7 +519,7 @@ export function ConservatoryPage({
                 value={letterTitle}
                 onChange={(e) => setLetterTitle(e.target.value)}
                 placeholder="Letter subject..."
-                className="sm:col-span-2 px-3 py-2 rounded-xl bg-[#1E1713] border border-[#42342B] text-sm"
+                className="academic-input sm:col-span-2 px-3 py-2 rounded-xl text-sm"
               />
               <input
                 type="date"
@@ -525,7 +527,7 @@ export function ConservatoryPage({
                 value={revisitDate}
                 onChange={(e) => setRevisitDate(e.target.value)}
                 title="Revisit Date"
-                className="px-3 py-2 rounded-xl bg-[#1E1713] border border-[#42342B] text-xs"
+                className="academic-input px-3 py-2 rounded-xl text-xs"
               />
             </div>
             <textarea
@@ -534,13 +536,13 @@ export function ConservatoryPage({
               value={letterBody}
               onChange={(e) => setLetterBody(e.target.value)}
               placeholder="Dear Future Me..."
-              className="w-full px-3 py-2 rounded-xl bg-[#1E1713] border border-[#42342B] text-sm"
+              className="academic-input w-full px-3 py-2 rounded-xl text-sm"
             />
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="submit"
                 disabled={savingLetter}
-                className="px-4 py-2 rounded-xl bg-[#5A2D2F] text-[#F5EFE4] text-xs font-medium hover:bg-[#6E383A]"
+                className="btn-moss px-4 py-2 rounded-xl text-xs font-semibold"
               >
                 {savingLetter
                   ? 'Saving...'
@@ -556,7 +558,7 @@ export function ConservatoryPage({
                     setLetterTitle('');
                     setLetterBody('');
                   }}
-                  className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#1E1713] border border-[#42342B] text-xs text-[#D5C9B4]"
+                  className="btn-outline-sage inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs"
                 >
                   <X className="w-3.5 h-3.5" /> Cancel
                 </button>
@@ -570,23 +572,23 @@ export function ConservatoryPage({
               return (
                 <div
                   key={letter.id}
-                  className="p-3.5 rounded-xl bg-[#241C17]/80 border border-[#42342B] space-y-1.5"
+                  className="p-3.5 rounded-xl bg-ivory-muted border border-line space-y-1.5"
                 >
                   <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="font-semibold text-[#F5EFE4] flex items-center gap-1.5">
+                    <span className="font-semibold text-forest flex items-center gap-1.5">
                       {readyToOpen ? (
-                        <MailOpen className="w-3.5 h-3.5 text-[#87A88D]" />
+                        <MailOpen className="w-3.5 h-3.5 text-moss" />
                       ) : (
-                        <Mail className="w-3.5 h-3.5 text-[#C9A45C]" />
+                        <Mail className="w-3.5 h-3.5 text-muted" />
                       )}
                       {letter.title}
                     </span>
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[#D5C9B4]">Revisit: {letter.revisit_date}</span>
+                      <span className="text-muted">Revisit: {letter.revisit_date}</span>
                       <button
                         type="button"
                         onClick={() => handleEditLetter(letter)}
-                        className="p-1 rounded-lg hover:bg-[#2D231D] text-[#D5C9B4]"
+                        className="p-1 rounded-lg hover:bg-sage-soft text-muted hover:text-forest"
                         aria-label={`Edit letter ${letter.title}`}
                       >
                         <Edit3 className="w-3.5 h-3.5" />
@@ -594,7 +596,7 @@ export function ConservatoryPage({
                       <button
                         type="button"
                         onClick={() => handleDeleteLetter(letter.id)}
-                        className="p-1 rounded-lg hover:bg-[#3F1F22] text-[#F6C8CA]"
+                        className="p-1 rounded-lg hover:bg-[var(--status-danger-bg)] text-[var(--status-danger-text)]"
                         aria-label={`Delete letter ${letter.title}`}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -603,19 +605,19 @@ export function ConservatoryPage({
                   </div>
                   {readyToOpen ? (
                     <>
-                      <p className="text-xs text-[#F5EFE4] whitespace-pre-wrap">{letter.letter_body}</p>
+                      <p className="text-xs text-ink whitespace-pre-wrap">{letter.letter_body}</p>
                       {!letter.opened_at && (
                         <button
                           type="button"
                           onClick={() => handleOpenLetter(letter.id)}
-                          className="text-[11px] font-medium text-[#87A88D] underline"
+                          className="text-[11px] font-semibold text-forest underline"
                         >
                           Mark as Opened
                         </button>
                       )}
                     </>
                   ) : (
-                    <p className="text-xs italic text-[#D5C9B4]">
+                    <p className="text-xs italic text-muted">
                       Sealed until {letter.revisit_date} (written {letter.written_date}).
                     </p>
                   )}

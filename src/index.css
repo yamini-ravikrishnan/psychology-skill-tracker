@@ -1,27 +1,54 @@
 @import "tailwindcss";
 
+@theme {
+  --color-moss: #6F7F4E;
+  --color-moss-hover: #5E6D41;
+  --color-forest: #1F3D2E;
+  --color-sage-mist: #B2B9AC;
+  --color-sage-soft: #EEF1EB;
+  --color-sage-surface: #E9EDE5;
+  --color-sand: #DCCBA3;
+  --color-sand-soft: #FBF7EC;
+  --color-ivory: #F7F6F0;
+  --color-ivory-muted: #FAFAF6;
+  --color-card: #FFFFFF;
+  --color-ink: #26352B;
+  --color-muted: #68736A;
+  --color-line: #E5E8DF;
+}
+
 @layer base {
   :root {
-    color-scheme: dark;
-    --walnut-deep: #14100D;
-    --walnut: #1E1713;
-    --walnut-card: #241C17;
-    --walnut-elevated: #2D231D;
-    --forest-deep: #14241D;
-    --forest: #1C3329;
-    --forest-soft: #274437;
-    --ivory: #F5EFE4;
-    --ivory-muted: #D5C9B4;
-    --antique-gold: #C9A45C;
-    --border-walnut: #42342B;
-    --dusty-rose: #D49A9A;
-    --sage: #87A88D;
+    color-scheme: light;
+    --bg-main: #F7F6F0;
+    --bg-card: #FFFFFF;
+    --bg-subtle: #FAFAF6;
+    --bg-sidebar: #EBF0E8;
+    --text-main: #26352B;
+    --text-secondary: #68736A;
+    --accent-moss: #6F7F4E;
+    --accent-moss-hover: #5E6D41;
+    --accent-forest: #1F3D2E;
+    --accent-sage: #B2B9AC;
+    --accent-sand: #DCCBA3;
+    --border-color: #E5E8DF;
+
+    /* Accessible light-mode semantic status palette */
+    --status-success-bg: #EEF4EA;
+    --status-success-border: #9CB08B;
+    --status-success-text: #1F3D2E;
+    --status-warning-bg: #FBF6E8;
+    --status-warning-border: #DCCBA3;
+    --status-warning-text: #6B511B;
+    --status-danger-bg: #FDF1F1;
+    --status-danger-border: #E2B4B4;
+    --status-danger-text: #8A2C2C;
   }
 
   html {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    background-color: #14100D;
-    color: #F5EFE4;
+    background-color: var(--bg-main);
+    color: var(--text-main);
     overflow-x: hidden;
   }
 
@@ -29,11 +56,12 @@
     margin: 0;
     min-height: 100vh;
     overflow-x: hidden;
-    background-color: #14100D;
+    background-color: var(--bg-main);
+    color: var(--text-main);
     background-image:
-      radial-gradient(circle at 14% 10%, rgba(28, 51, 41, 0.45) 0%, transparent 42%),
-      radial-gradient(circle at 86% 12%, rgba(201, 164, 92, 0.10) 0%, transparent 38%),
-      radial-gradient(circle at 50% 92%, rgba(45, 35, 29, 0.55) 0%, transparent 48%);
+      radial-gradient(circle at 12% 8%, rgba(178, 185, 172, 0.22) 0%, transparent 40%),
+      radial-gradient(circle at 88% 12%, rgba(220, 203, 163, 0.24) 0%, transparent 38%),
+      radial-gradient(circle at 50% 94%, rgba(111, 127, 78, 0.08) 0%, transparent 45%);
   }
 
   h1, h2, h3, h4, .font-serif-academic {
@@ -49,19 +77,70 @@
   input,
   select,
   textarea {
-    transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+    transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
   }
 
   *:focus-visible {
-    outline: 2px solid #C9A45C;
+    outline: 2px solid var(--accent-moss);
     outline-offset: 2px;
   }
 
   input,
   select,
   textarea {
-    color-scheme: dark;
+    color-scheme: light;
   }
+}
+
+/* Reusable semantic surfaces and controls bound to centralized design tokens */
+.academic-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 1px 3px rgba(31, 61, 46, 0.04);
+}
+
+.academic-surface-subtle {
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+}
+
+.academic-input {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+}
+
+.academic-input::placeholder {
+  color: var(--text-secondary);
+  opacity: 0.78;
+}
+
+.academic-input:focus {
+  border-color: var(--accent-moss);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(111, 127, 78, 0.16);
+}
+
+.btn-moss {
+  background-color: var(--accent-moss);
+  color: #FFFFFF;
+  border: 1px solid var(--accent-moss-hover);
+}
+
+.btn-moss:hover:not(:disabled) {
+  background-color: var(--accent-forest);
+  border-color: var(--accent-forest);
+}
+
+.btn-outline-sage {
+  background-color: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+}
+
+.btn-outline-sage:hover:not(:disabled) {
+  background-color: var(--color-sage-soft);
+  border-color: var(--accent-sage);
 }
 
 @keyframes petalFloat {

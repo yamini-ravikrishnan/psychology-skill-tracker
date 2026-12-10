@@ -17,19 +17,19 @@ import type { FeedbackEntry } from '../types/database';
 const FEEDBACK_TYPE_LABELS: Record<FeedbackEntry['feedback_type'], { label: string; tone: string }> = {
   approval: {
     label: 'Stage 2 Approval',
-    tone: 'bg-[#163826] text-[#BFE6CB] border-[#87A88D]',
+    tone: 'bg-[var(--status-success-bg)] text-[var(--status-success-text)] border-[var(--status-success-border)]',
   },
   revision_request: {
     label: 'Revision Request',
-    tone: 'bg-[#3F1F22] text-[#F6C8CA] border-[#D49A9A]',
+    tone: 'bg-[var(--status-danger-bg)] text-[var(--status-danger-text)] border-[var(--status-danger-border)]',
   },
   general_guidance: {
     label: 'Guidance / Clarification',
-    tone: 'bg-[#332717] text-[#E8CF96] border-[#C9A45C]/60',
+    tone: 'bg-[var(--status-warning-bg)] text-[var(--status-warning-text)] border-[var(--status-warning-border)]',
   },
   weekly_note: {
     label: 'Weekly Note',
-    tone: 'bg-[#2D231D] text-[#F5EFE4] border-[#42342B]',
+    tone: 'bg-sage-soft text-forest border-sage-mist',
   },
 };
 
@@ -108,25 +108,25 @@ export function FeedbackPage({
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <p className="text-xs uppercase tracking-[0.18em] text-[#D49A9A] font-semibold flex items-center gap-1.5">
+          <p className="text-xs uppercase tracking-[0.18em] text-moss font-semibold flex items-center gap-1.5">
             <MessageSquareText className="w-4 h-4" />
             Academic Dialogue &amp; Authorship Trail
           </p>
-          <h2 className="font-serif-academic text-3xl sm:text-4xl font-bold text-[#F5EFE4] mt-1">
+          <h2 className="font-serif-academic text-3xl sm:text-4xl font-bold text-forest mt-1">
             Professor Feedback &amp; Clarifications
           </h2>
-          <p className="text-sm text-[#D5C9B4] mt-1">
+          <p className="text-sm text-muted mt-1">
             Dedicated communication history between Professor (@g2r2) and Student (@yamini).
             All feedback and clarification entries are immutable to preserve authorship.
           </p>
         </div>
 
         <div className="flex items-center gap-2">
-          <Filter className="w-4 h-4 text-[#D5C9B4]" />
+          <Filter className="w-4 h-4 text-muted" />
           <select
             value={filterMode}
             onChange={(e) => setFilterMode(e.target.value as typeof filterMode)}
-            className="px-3.5 py-2 rounded-xl bg-[#1E1713] border border-[#42342B] text-xs font-medium text-[#F5EFE4]"
+            className="academic-input px-3.5 py-2 rounded-xl text-xs font-medium"
           >
             <option value="all">All Messages ({data.feedback.length})</option>
             <option value="professor">Professor Feedback</option>
@@ -139,28 +139,28 @@ export function FeedbackPage({
       {/* Composer */}
       <form
         onSubmit={handleSubmit}
-        className="p-5 sm:p-6 rounded-3xl bg-[#241C17] border border-[#42342B] space-y-4"
+        className="academic-card p-5 sm:p-6 rounded-3xl space-y-4"
       >
         <div className="flex items-center justify-between gap-2">
-          <h3 className="font-serif-academic text-2xl font-bold text-[#F5EFE4] flex items-center gap-2">
-            <MessageSquarePlus className="w-5 h-5 text-[#87A88D]" />
+          <h3 className="font-serif-academic text-2xl font-bold text-forest flex items-center gap-2">
+            <MessageSquarePlus className="w-5 h-5 text-moss" />
             {role === 'professor'
               ? 'Write Feedback for Student'
               : 'Respond with a Clarification Note'}
           </h3>
-          <span className="text-xs text-[#D5C9B4] font-medium">
+          <span className="text-xs text-muted font-medium">
             Posting as {role === 'professor' ? '@g2r2 (Professor)' : '@yamini (Student)'}
           </span>
         </div>
 
         {errorMsg && (
-          <div className="p-3 rounded-xl bg-[#3F1F22] border border-[#D49A9A] text-[#F6C8CA] text-xs flex items-center gap-2">
+          <div className="p-3 rounded-xl bg-[var(--status-danger-bg)] border border-[var(--status-danger-border)] text-[var(--status-danger-text)] text-xs flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{errorMsg}</span>
           </div>
         )}
         {successMsg && (
-          <div className="p-3 rounded-xl bg-[#163826] border border-[#87A88D] text-[#BFE6CB] text-xs">
+          <div className="p-3 rounded-xl bg-[var(--status-success-bg)] border border-[var(--status-success-border)] text-[var(--status-success-text)] text-xs">
             {successMsg}
           </div>
         )}
@@ -168,13 +168,13 @@ export function FeedbackPage({
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {role === 'professor' && (
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#D5C9B4] mb-1">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
                 Feedback Type
               </label>
               <select
                 value={feedbackType}
                 onChange={(e) => setFeedbackType(e.target.value as 'general_guidance' | 'weekly_note')}
-                className="w-full px-3 py-2 rounded-xl bg-[#1E1713] border border-[#42342B] text-xs"
+                className="academic-input w-full px-3 py-2 rounded-xl text-xs"
               >
                 <option value="general_guidance">General Academic Guidance</option>
                 <option value="weekly_note">Weekly Progress Note</option>
@@ -183,13 +183,13 @@ export function FeedbackPage({
           )}
 
           <div className={role === 'professor' ? '' : 'sm:col-span-2'}>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#D5C9B4] mb-1">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
               Related Session (Optional)
             </label>
             <select
               value={sessionId}
               onChange={(e) => setSessionId(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-[#1E1713] border border-[#42342B] text-xs"
+              className="academic-input w-full px-3 py-2 rounded-xl text-xs"
             >
               <option value="">General Programme / All Sessions</option>
               {data.sessions.map((s) => (
@@ -201,13 +201,13 @@ export function FeedbackPage({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#D5C9B4] mb-1">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
               Related Practical (Optional)
             </label>
             <select
               value={submissionId}
               onChange={(e) => setSubmissionId(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-[#1E1713] border border-[#42342B] text-xs"
+              className="academic-input w-full px-3 py-2 rounded-xl text-xs"
             >
               <option value="">None / General</option>
               {data.submissions.map((sub) => {
@@ -223,7 +223,7 @@ export function FeedbackPage({
         </div>
 
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-[#D5C9B4] mb-1">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
             {role === 'professor' ? 'Feedback Message' : 'Clarification / Question for Professor'}
           </label>
           <textarea
@@ -236,14 +236,14 @@ export function FeedbackPage({
                 ? 'Provide constructive guidance, reading pointers, or encouragement...'
                 : 'Ask a clarifying question or respond to professor feedback...'
             }
-            className="w-full px-3.5 py-2.5 rounded-xl bg-[#1E1713] border border-[#42342B] text-sm"
+            className="academic-input w-full px-3.5 py-2.5 rounded-xl text-sm"
           />
         </div>
 
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex items-center gap-2 min-h-[42px] px-5 py-2.5 rounded-xl bg-[#1C3329] border border-[#C9A45C]/55 text-[#F5EFE4] text-sm font-medium hover:bg-[#274437] disabled:opacity-50"
+          className="btn-moss inline-flex items-center gap-2 min-h-[42px] px-5 py-2.5 rounded-xl text-sm font-semibold disabled:opacity-50"
         >
           <Send className="w-4 h-4" />
           {submitting
@@ -256,12 +256,12 @@ export function FeedbackPage({
 
       {/* Preserved Feedback History */}
       <section className="space-y-3">
-        <h3 className="font-serif-academic text-2xl font-bold text-[#F5EFE4]">
+        <h3 className="font-serif-academic text-2xl font-bold text-forest">
           Feedback &amp; Clarification History ({filteredFeedback.length})
         </h3>
 
         {filteredFeedback.length === 0 ? (
-          <div className="p-8 rounded-2xl bg-[#241C17]/80 border border-[#42342B] text-center text-sm text-[#D5C9B4]">
+          <div className="academic-card p-8 rounded-2xl text-center text-sm text-muted">
             No feedback or clarification messages match this filter yet.
           </div>
         ) : (
@@ -279,10 +279,10 @@ export function FeedbackPage({
               return (
                 <article
                   key={fb.id}
-                  className={`p-4 sm:p-5 rounded-2xl border space-y-2 ${
+                  className={`p-4 sm:p-5 rounded-2xl border shadow-2xs space-y-2 ${
                     isProfAuthor
-                      ? 'bg-[#1E1713] border-[#C9A45C]/50'
-                      : 'bg-[#241C17]/80 border-[#87A88D]/60'
+                      ? 'bg-card border-sand'
+                      : 'bg-sage-soft/50 border-sage-mist'
                   }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -290,8 +290,8 @@ export function FeedbackPage({
                       <span
                         className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-semibold border ${
                           isProfAuthor
-                            ? 'bg-[#332717] text-[#E8CF96] border-[#C9A45C]'
-                            : 'bg-[#163826] text-[#BFE6CB] border-[#87A88D]'
+                            ? 'bg-sand-soft text-forest border-sand'
+                            : 'bg-[var(--status-success-bg)] text-[var(--status-success-text)] border-[var(--status-success-border)]'
                         }`}
                       >
                         {isProfAuthor ? (
@@ -306,17 +306,17 @@ export function FeedbackPage({
                         {badge.label}
                       </span>
                     </div>
-                    <span className="text-[#D5C9B4] font-mono-code text-[11px]">
+                    <span className="text-muted font-mono-code text-[11px]">
                       {new Date(fb.created_at).toLocaleString()}
                     </span>
                   </div>
 
-                  <p className="text-sm text-[#F5EFE4] whitespace-pre-wrap leading-relaxed">
+                  <p className="text-sm text-ink whitespace-pre-wrap leading-relaxed">
                     {fb.comment_text}
                   </p>
 
                   {(linkedSession || linkedAct) && (
-                    <div className="flex flex-wrap gap-2 pt-1 text-[11px] text-[#87A88D] font-medium">
+                    <div className="flex flex-wrap gap-2 pt-1 text-[11px] text-forest font-medium">
                       {linkedSession && <span>Session: {linkedSession.title}</span>}
                       {linkedAct && <span>• Practical: {linkedAct.title}</span>}
                     </div>

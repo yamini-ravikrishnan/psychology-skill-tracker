@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import type { Session, User } from '@supabase/supabase-js';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { resolveUsernameToAuthEmail } from '../lib/authIdentity';
+import { clearSignedUrlCache } from '../lib/storage';
 import type { Profile, RoleCode } from '../types/database';
 
 interface AuthContextValue {
@@ -127,6 +128,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const signOut = async () => {
+    clearSignedUrlCache();
     if (!supabase) return;
     await supabase.auth.signOut();
     setSession(null);

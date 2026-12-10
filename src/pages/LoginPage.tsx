@@ -25,18 +25,18 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#14100D] flex items-center justify-center p-4 sm:p-6">
-      <div className="w-full max-w-md rounded-3xl border border-[#42342B] bg-[#1E1713] shadow-2xl p-6 sm:p-9">
-        {/* Branding & Minimal Academic Crest */}
+    <div className="min-h-screen bg-ivory flex items-center justify-center p-4 sm:p-6">
+      <div className="academic-card w-full max-w-md rounded-3xl p-6 sm:p-9 shadow-lg">
+        {/* Branding & Minimal Botanical Crest */}
         <div className="text-center space-y-3 mb-7">
-          <div className="mx-auto w-20 h-20 rounded-2xl bg-[#14241D] border border-[#C9A45C]/45 flex items-center justify-center shadow-inner">
+          <div className="mx-auto w-20 h-20 rounded-2xl bg-sage-soft border border-sand flex items-center justify-center">
             <BloomingBrainSVG className="w-16 h-16" />
           </div>
           <div>
-            <h1 className="font-serif-academic text-3xl sm:text-4xl font-bold text-[#F5EFE4] tracking-tight">
+            <h1 className="font-serif-academic text-3xl sm:text-4xl font-bold text-forest tracking-tight">
               Psychology Skill Tracker
             </h1>
-            <p className="text-sm text-[#D5C9B4] mt-1.5">
+            <p className="text-sm text-muted mt-1.5">
               Welcome back to your private academic journal.
             </p>
           </div>
@@ -45,22 +45,22 @@ export function LoginPage() {
         <LondonArchDivider />
 
         {!isSupabaseConfigured && (
-          <div className="mb-5 p-4 rounded-2xl bg-[#2D231D] border border-[#C9A45C]/60 text-xs text-[#F5EFE4] space-y-1.5">
-            <div className="flex items-center gap-2 font-semibold text-[#C9A45C]">
-              <AlertCircle className="w-4 h-4 shrink-0" />
+          <div className="mb-5 p-4 rounded-2xl bg-[var(--status-warning-bg)] border border-[var(--status-warning-border)] text-xs text-ink space-y-1.5">
+            <div className="flex items-center gap-2 font-semibold text-forest">
+              <AlertCircle className="w-4 h-4 shrink-0 text-moss" />
               <span>Environment Setup Required</span>
             </div>
-            <p className="text-[#D5C9B4] leading-relaxed">
-              Add <code className="font-mono-code text-[#F5EFE4]">VITE_SUPABASE_URL</code> and{' '}
-              <code className="font-mono-code text-[#F5EFE4]">VITE_SUPABASE_ANON_KEY</code> to{' '}
-              <code className="font-mono-code text-[#F5EFE4]">.env.local</code> to connect.
+            <p className="text-muted leading-relaxed">
+              Add <code className="font-mono-code text-ink">VITE_SUPABASE_URL</code> and{' '}
+              <code className="font-mono-code text-ink">VITE_SUPABASE_ANON_KEY</code> to{' '}
+              <code className="font-mono-code text-ink">.env.local</code> to connect.
             </p>
           </div>
         )}
 
         {(formError || authError) && (
-          <div className="mb-5 p-3.5 rounded-xl bg-[#3D1F1F] border border-[#D49A9A]/60 text-[#F8DADA] text-sm flex items-start gap-2.5">
-            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#D49A9A]" />
+          <div className="mb-5 p-3.5 rounded-xl bg-[var(--status-danger-bg)] border border-[var(--status-danger-border)] text-[var(--status-danger-text)] text-sm flex items-start gap-2.5">
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{formError || authError}</span>
           </div>
         )}
@@ -69,7 +69,7 @@ export function LoginPage() {
           <div>
             <label
               htmlFor="username"
-              className="block text-xs font-semibold uppercase tracking-wider text-[#C9A45C] mb-1.5"
+              className="block text-xs font-semibold uppercase tracking-wider text-forest mb-1.5"
             >
               Username
             </label>
@@ -83,14 +83,14 @@ export function LoginPage() {
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               placeholder="yamini or g2r2"
-              className="w-full min-h-[44px] px-4 py-3 rounded-xl bg-[#14100D] border border-[#42342B] text-[#F5EFE4] placeholder-[#8E806D] text-sm focus:border-[#C9A45C] focus:outline-none"
+              className="academic-input w-full min-h-[44px] px-4 py-3 rounded-xl text-sm"
             />
           </div>
 
           <div>
             <label
               htmlFor="password"
-              className="block text-xs font-semibold uppercase tracking-wider text-[#C9A45C] mb-1.5"
+              className="block text-xs font-semibold uppercase tracking-wider text-forest mb-1.5"
             >
               Password
             </label>
@@ -102,16 +102,16 @@ export function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••••••"
-              className="w-full min-h-[44px] px-4 py-3 rounded-xl bg-[#14100D] border border-[#42342B] text-[#F5EFE4] placeholder-[#8E806D] text-sm focus:border-[#C9A45C] focus:outline-none"
+              className="academic-input w-full min-h-[44px] px-4 py-3 rounded-xl text-sm"
             />
           </div>
 
           <button
             type="submit"
             disabled={submitting || !isSupabaseConfigured}
-            className="w-full min-h-[46px] py-3 px-5 rounded-xl bg-[#1C3329] border border-[#C9A45C]/60 text-[#F5EFE4] font-medium text-sm hover:bg-[#274437] disabled:opacity-50 flex items-center justify-center gap-2 shadow-sm"
+            className="btn-moss w-full min-h-[46px] py-3 px-5 rounded-xl font-semibold text-sm disabled:opacity-50 flex items-center justify-center gap-2 shadow-sm"
           >
-            <KeyRound className="w-4 h-4 text-[#C9A45C]" />
+            <KeyRound className="w-4 h-4" />
             {submitting ? 'Signing In...' : 'Sign In'}
           </button>
         </form>

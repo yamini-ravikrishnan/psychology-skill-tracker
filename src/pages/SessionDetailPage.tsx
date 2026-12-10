@@ -65,9 +65,9 @@ export function SessionDetailPage({
 
   if (!session) {
     return (
-      <div className="p-8 rounded-2xl bg-[#1E1713] border border-[#42342B]">
-        <p className="text-sm text-[#D5C9B4]">Session not found.</p>
-        <Link to="/syllabus" className="text-sm text-[#87A88D] underline mt-2 inline-block">
+      <div className="academic-card p-8 rounded-2xl">
+        <p className="text-sm text-muted">Session not found.</p>
+        <Link to="/syllabus" className="text-sm font-semibold text-forest underline mt-2 inline-block">
           Return to Syllabus
         </Link>
       </div>
@@ -143,7 +143,7 @@ export function SessionDetailPage({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           to="/syllabus"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#87A88D] hover:underline"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-forest hover:text-moss hover:underline"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           Back to Syllabus Explorer
@@ -152,7 +152,7 @@ export function SessionDetailPage({
           {num > 1 && (
             <Link
               to={`/sessions/${num - 1}`}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#241C17] border border-[#42342B] text-xs font-medium text-[#F5EFE4] hover:bg-[#2D231D]"
+              className="btn-outline-sage inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-medium"
             >
               <ArrowLeft className="w-3.5 h-3.5" /> Session {num - 1}
             </Link>
@@ -160,7 +160,7 @@ export function SessionDetailPage({
           {num < 24 && (
             <Link
               to={`/sessions/${num + 1}`}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#241C17] border border-[#42342B] text-xs font-medium text-[#F5EFE4] hover:bg-[#2D231D]"
+              className="btn-outline-sage inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-medium"
             >
               Session {num + 1} <ArrowRight className="w-3.5 h-3.5" />
             </Link>
@@ -169,28 +169,28 @@ export function SessionDetailPage({
       </div>
 
       {/* Session Header */}
-      <section className="rounded-3xl bg-[#241C17] border border-[#42342B] p-6 sm:p-8 space-y-3">
+      <section className="academic-card rounded-3xl p-6 sm:p-8 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
-            <p className="text-xs uppercase tracking-[0.16em] text-[#87A88D] font-semibold">
+            <p className="text-xs uppercase tracking-[0.16em] text-moss font-semibold">
               {foundation?.title}
             </p>
-            <p className="text-xs text-[#D49A9A] font-medium">
+            <p className="text-xs text-muted font-medium">
               Week {week?.week_number}: {week?.title}
             </p>
           </div>
           <SessionStatusBadge status={progress?.status ?? 'not_started'} />
         </div>
-        <h2 className="font-serif-academic text-3xl sm:text-4xl font-bold text-[#F5EFE4]">
+        <h2 className="font-serif-academic text-3xl sm:text-4xl font-bold text-forest">
           {session.title}
         </h2>
       </section>
 
       {/* Topics & Objectives */}
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="p-6 rounded-2xl bg-[#1E1713] border border-[#42342B] space-y-3">
-          <h3 className="font-serif-academic text-2xl font-bold text-[#F5EFE4] flex items-center gap-2">
-            <BookOpen className="w-5 h-5 text-[#87A88D]" />
+        <div className="academic-card p-6 rounded-2xl space-y-3">
+          <h3 className="font-serif-academic text-2xl font-bold text-forest flex items-center gap-2">
+            <BookOpen className="w-5 h-5 text-moss" />
             Learning Topics (Syllabus Verbatim)
           </h3>
           <div className="space-y-2.5">
@@ -200,22 +200,22 @@ export function SessionDetailPage({
               return (
                 <div
                   key={topic.id}
-                  className="p-3 rounded-xl bg-[#241C17]/80 border border-[#42342B] space-y-2"
+                  className="p-3 rounded-xl bg-ivory-muted border border-line space-y-2"
                 >
                   <div className="flex items-center justify-between gap-3">
-                    <label className="flex items-center gap-2.5 text-sm text-[#F5EFE4] cursor-pointer">
+                    <label className="flex items-center gap-2.5 text-sm text-ink cursor-pointer">
                       <input
                         type="checkbox"
                         checked={understood}
                         disabled={role !== 'student'}
                         onChange={() => handleToggleTopic(topic.id, understood)}
-                        className="accent-[#C9A45C]"
+                        className="accent-[#6F7F4E]"
                       />
-                      <span className={understood ? 'line-through text-[#D5C9B4]' : ''}>
+                      <span className={understood ? 'line-through text-muted' : ''}>
                         {topic.title}
                       </span>
                     </label>
-                    {understood && <CheckCircle2 className="w-4 h-4 text-[#87A88D] shrink-0" />}
+                    {understood && <CheckCircle2 className="w-4 h-4 text-moss shrink-0" />}
                   </div>
 
                   {(role === 'student' || tp?.confidence_note) && (
@@ -231,14 +231,14 @@ export function SessionDetailPage({
                           }))
                         }
                         placeholder="Topic confidence note..."
-                        className="flex-1 px-2.5 py-1.5 rounded-lg bg-[#1E1713] border border-[#42342B] text-xs disabled:opacity-80"
+                        className="academic-input flex-1 px-2.5 py-1.5 rounded-lg text-xs disabled:opacity-80"
                       />
                       {role === 'student' && (
                         <button
                           type="button"
                           disabled={savingTopicNoteId === topic.id}
                           onClick={() => handleSaveTopicConfidence(topic.id, understood)}
-                          className="px-2.5 py-1.5 rounded-lg bg-[#1E1713] border border-[#42342B] text-[11px] font-medium text-[#87A88D] hover:bg-[#2D231D] shrink-0"
+                          className="btn-outline-sage px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-forest shrink-0"
                         >
                           {savingTopicNoteId === topic.id ? 'Saving...' : 'Save Note'}
                         </button>
@@ -252,14 +252,14 @@ export function SessionDetailPage({
         </div>
 
         <div className="space-y-6">
-          <div className="p-6 rounded-2xl bg-[#1E1713] border border-[#42342B] space-y-3">
-            <h3 className="font-serif-academic text-2xl font-bold text-[#F5EFE4]">
+          <div className="academic-card p-6 rounded-2xl space-y-3">
+            <h3 className="font-serif-academic text-2xl font-bold text-forest">
               Learning Objectives
             </h3>
-            <ul className="space-y-2 text-sm text-[#F5EFE4]">
+            <ul className="space-y-2 text-sm text-ink">
               {objectives.map((obj) => (
-                <li key={obj.id} className="flex items-start gap-2.5 p-3 rounded-xl bg-[#241C17]/70 border border-[#42342B]">
-                  <span className="text-[#C9A45C] font-bold">•</span>
+                <li key={obj.id} className="flex items-start gap-2.5 p-3 rounded-xl bg-ivory-muted border border-line">
+                  <span className="text-moss font-bold">•</span>
                   <span>{obj.objective_text}</span>
                 </li>
               ))}
@@ -267,13 +267,13 @@ export function SessionDetailPage({
           </div>
 
           {/* Student Progress Status & Personal Notes */}
-          <div className="p-6 rounded-2xl bg-[#1E1713] border border-[#42342B] space-y-4">
+          <div className="academic-card p-6 rounded-2xl space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="font-serif-academic text-2xl font-bold text-[#F5EFE4]">
+              <h3 className="font-serif-academic text-2xl font-bold text-forest">
                 Progress &amp; Personal Study Notes
               </h3>
               {role === 'professor' && (
-                <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#2D231D] text-[#D5C9B4] font-medium">
+                <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-sage-soft border border-sage-mist text-forest font-medium">
                   Read-Only for Professor
                 </span>
               )}
@@ -281,14 +281,14 @@ export function SessionDetailPage({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#D5C9B4] mb-1">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
                   Student Progress Status
                 </label>
                 <select
                   value={status}
                   disabled={role !== 'student'}
                   onChange={(e) => setStatus(e.target.value as SessionProgressStatus)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#241C17]/80 border border-[#42342B] text-sm disabled:opacity-75"
+                  className="academic-input w-full px-3 py-2 rounded-xl text-sm disabled:opacity-75"
                 >
                   <option value="not_started">Not started</option>
                   <option value="in_progress">In progress</option>
@@ -296,7 +296,7 @@ export function SessionDetailPage({
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#D5C9B4] mb-1">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
                   Target Study Date
                 </label>
                 <input
@@ -304,13 +304,13 @@ export function SessionDetailPage({
                   value={targetDate}
                   disabled={role !== 'student'}
                   onChange={(e) => setTargetDate(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#241C17]/80 border border-[#42342B] text-sm disabled:opacity-75"
+                  className="academic-input w-full px-3 py-2 rounded-xl text-sm disabled:opacity-75"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#D5C9B4] mb-1">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
                 Personal Notes
               </label>
               <textarea
@@ -319,7 +319,7 @@ export function SessionDetailPage({
                 disabled={role !== 'student'}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Key definitions, questions, textbook citations, or insights..."
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#241C17]/80 border border-[#42342B] text-sm disabled:opacity-80"
+                className="academic-input w-full px-3.5 py-2.5 rounded-xl text-sm disabled:opacity-80"
               />
             </div>
 
@@ -329,12 +329,12 @@ export function SessionDetailPage({
                   type="button"
                   disabled={saving}
                   onClick={handleSaveSessionProgress}
-                  className="inline-flex items-center gap-2 min-h-[42px] px-4 py-2.5 rounded-xl bg-[#1C3329] border border-[#C9A45C]/55 text-[#F5EFE4] text-xs font-medium hover:bg-[#274437] disabled:opacity-50"
+                  className="btn-moss inline-flex items-center gap-2 min-h-[42px] px-4 py-2.5 rounded-xl text-xs font-semibold disabled:opacity-50"
                 >
                   <Save className="w-4 h-4" />
                   {saving ? 'Saving...' : 'Save Progress & Notes'}
                 </button>
-                {saveMessage && <span className="text-xs text-[#87A88D]">{saveMessage}</span>}
+                {saveMessage && <span className="text-xs font-medium text-forest">{saveMessage}</span>}
               </div>
             )}
           </div>
@@ -343,7 +343,7 @@ export function SessionDetailPage({
 
       {/* Related Practical Activities & Double Verification */}
       <section className="space-y-4">
-        <h3 className="font-serif-academic text-2xl font-bold text-[#F5EFE4]">
+        <h3 className="font-serif-academic text-2xl font-bold text-forest">
           Related Practical Activities &amp; Double Verification
         </h3>
         {activities.map((act) => (
@@ -358,13 +358,13 @@ export function SessionDetailPage({
 
       {/* Related Evidence & Completion History */}
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="p-6 rounded-2xl bg-[#1E1713] border border-[#42342B] space-y-3">
-          <h3 className="font-serif-academic text-xl font-bold text-[#F5EFE4] flex items-center gap-2">
-            <Lock className="w-4 h-4 text-[#87A88D]" />
+        <div className="academic-card p-6 rounded-2xl space-y-3">
+          <h3 className="font-serif-academic text-xl font-bold text-forest flex items-center gap-2">
+            <Lock className="w-4 h-4 text-moss" />
             Related Private Evidence ({sessionEvidence.length})
           </h3>
           {sessionEvidence.length === 0 ? (
-            <p className="text-xs text-[#D5C9B4]">No evidence files linked to this session yet.</p>
+            <p className="text-xs text-muted">No evidence files linked to this session yet.</p>
           ) : (
             <div className="space-y-2">
               {sessionEvidence.map((f) => (
@@ -372,11 +372,11 @@ export function SessionDetailPage({
                   key={f.id}
                   type="button"
                   onClick={() => setPreviewFile(f)}
-                  className="w-full flex items-center justify-between gap-2 p-3 rounded-xl bg-[#241C17]/80 border border-[#42342B] hover:border-[#87A88D] text-xs text-left"
+                  className="w-full flex items-center justify-between gap-2 p-3 rounded-xl bg-ivory-muted border border-line hover:border-moss text-xs text-left"
                 >
-                  <span className="truncate font-medium text-[#F5EFE4]">{f.original_filename}</span>
-                  <span className="inline-flex items-center gap-1 text-[#87A88D] shrink-0">
-                    <Eye className="w-3.5 h-3.5" /> View
+                  <span className="truncate font-medium text-ink">{f.original_filename}</span>
+                  <span className="inline-flex items-center gap-1 text-forest font-medium shrink-0">
+                    <Eye className="w-3.5 h-3.5 text-moss" /> View
                   </span>
                 </button>
               ))}
@@ -384,21 +384,21 @@ export function SessionDetailPage({
           )}
         </div>
 
-        <div className="p-6 rounded-2xl bg-[#1E1713] border border-[#42342B] space-y-3">
-          <h3 className="font-serif-academic text-xl font-bold text-[#F5EFE4] flex items-center gap-2">
-            <History className="w-4 h-4 text-[#C9A45C]" />
+        <div className="academic-card p-6 rounded-2xl space-y-3">
+          <h3 className="font-serif-academic text-xl font-bold text-forest flex items-center gap-2">
+            <History className="w-4 h-4 text-moss" />
             Session Completion History
           </h3>
           {history.length === 0 ? (
-            <p className="text-xs text-[#D5C9B4]">No progress status changes recorded yet.</p>
+            <p className="text-xs text-muted">No progress status changes recorded yet.</p>
           ) : (
             <div className="space-y-2 max-h-60 overflow-y-auto">
               {history.map((h) => (
-                <div key={h.id} className="p-3 rounded-xl bg-[#241C17]/80 border border-[#42342B] text-xs">
-                  <div className="flex justify-between text-[#D5C9B4]">
+                <div key={h.id} className="p-3 rounded-xl bg-ivory-muted border border-line text-xs">
+                  <div className="flex justify-between text-muted">
                     <span>
                       {h.previous_status ? `${h.previous_status} → ` : ''}
-                      <strong className="text-[#F5EFE4]">{h.new_status}</strong>
+                      <strong className="text-ink">{h.new_status}</strong>
                     </span>
                     <span>{new Date(h.changed_at).toLocaleString()}</span>
                   </div>

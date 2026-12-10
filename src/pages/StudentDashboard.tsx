@@ -1,355 +1,476 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  AlertTriangle,
+  ArrowRight,
   Award,
   BookOpen,
-  CalendarCheck,
-  Camera,
+  CalendarClock,
   CheckCircle2,
+  ClipboardCheck,
   Clock,
-  Feather,
+  ListTodo,
   MessageSquareText,
   RefreshCw,
-  ShieldCheck,
   Sparkles,
-  Target,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import type { TrackerDataset } from '../hooks/useTrackerData';
 import { calculateScholarLevel } from '../lib/levels';
-import {
-  BloomingBrainSVG,
-  LondonArchDivider,
-} from '../components/illustrations/AcademicMotifs';
-import {
-  PracticalStatusBadge,
-  SessionStatusBadge,
-} from '../components/ui/AcademicBadge';
+import { categorizeTasks } from '../lib/tasks';
+import { PracticalStatusBadge } from '../components/ui/AcademicBadge';
 
 export function StudentDashboard({ data }: { data: TrackerDataset }) {
   const { profile } = useAuth();
+
+  const quotes = data.boostQuotes;
+  const dayIndex = Math.floor(Date.now() / 86_400_000);
   const [quoteOffset, setQuoteOffset] = useState(0);
+  const activeQuote =
+    quotes.length > 0 ? quotes[(dayIndex + quoteOffset) % quotes.length] : null;
 
-  const stats = useMemo(() => {
-    const progressMap = new Map(data.sessionProgress.map((p) => [p.session_id, p]));
-    const completedSessions = data.sessions.filter(
-      (s) => progressMap.get(s.id)?.status === 'completed'
-    ).length;
-    const inProgressSessions = data.sessions.filter(
-      (s) => progressMap.get(s.id)?.status === 'in_progress'
-    ).length;
-
-    const totalActivities = data.activities.length;
-    const submissionByActivity = new Map(data.submissions.map((s) => [s.activity_id, s]));
-    const submittedPracticals = data.submissions.filter((s) => s.status !== 'not_submitted').length;
-    const verifiedPracticals = data.submissions.filter((s) => s.status === 'fully_verified').length;
-    const revisionRequired = data.submissions.filter((s) => s.status === 'revision_required').length;
-    const awaitingReview = data.submissions.filter(
-      (s) => s.status === 'awaiting_professor_review' || s.status === 'resubmitted' || s.status === 'submitted'
-    ).length;
-
-    const capturedMemories = data.weeklyMemories.filter((m) => m.is_captured).length;
-
-    const level = calculateScholarLevel({
-      completedSessions,
-      verifiedPracticals,
-      submittedPracticals,
-      capturedMemories,
-      dailyLogsCount: data.dailyLogs.length,
-    });
-
-    const sevenDaysAgo = new Date();
-    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-    const recentLogs = data.dailyLogs.filter((l) => new Date(l.log_date) >= sevenDaysAgo);
-    const recentMinutes = recentLogs.reduce((acc, l) => acc + l.practice_duration_minutes, 0);
-
-    return {
-      progressMap,
-      completedSessions,
-      inProgressSessions,
-      totalActivities,
-      submissionByActivity,
-      submittedPracticals,
-      verifiedPracticals,
-      revisionRequired,
-      awaitingReview,
-      capturedMemories,
-      level,
-      recentLogs,
-      recentMinutes,
-    };
-  }, [data]);
-
-  // Today's Little Boost quote
-  const dayOfYear = Math.floor(
-    (Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000
+  const progressBySession = useMemo(
+    () => new Map(data.sessionProgress.map((sp) => [sp.session_id, sp])),
+    [data.sessionProgress]
   );
-  const currentQuote =
-    data.boostQuotes.length > 0
-      ? data.boostQuotes[(dayOfYear + quoteOffset) % data.boostQuotes.length]
-      : {
-          quote_text: 'Every concept you truly pause to understand becomes a quiet lantern for later.',
-          attribution: 'Academic Journal Note',
-        };
+  const submissionByActivity = useMemo(
+    () => new Map(data.submissions.map((s) => [s.activity_id, s])),
+    [data.submissions]
+  );
+  const weekById = useMemo(
+    () => new Map(data.weeks.map((w) => [w.id, w])),
+    [data.weeks]
+  );
 
-  // Upcoming learning targets (sessions not yet completed, ordered 1..24)
-  const upcomingSessions = data.sessions
-    .filter((s) => stats.progressMap.get(s.id)?.status !== 'completed')
-    .slice(0, 4);
+  const completedSessions = data.sessionProgress.filter((s) => s.status === 'completed').length;
+  const totalSessions = data.sessions.length || 24;
+  const sessionPct = Math.round((completedSessions / totalSessions) * 100);
 
-  // Pending practical submissions (not submitted or revision required)
-  const pendingActivities = data.activities
-    .filter((act) => {
-      const sub = stats.submissionByActivity.get(act.id);
-      return !sub || sub.status === 'not_submitted' || sub.status === 'revision_required';
-    })
-    .slice(0, 5);
+  const understoodTopics = data.topicProgress.filter((t) => t.is_understood).length;
+  const totalTopics = data.topics.length || 180;
 
-  // Professor feedback items
-  const professorFeedback = data.feedback
-    .filter((f) => f.author_id === data.professorProfile?.id)
-    .slice(0, 4);
+  const totalPracticals = data.activities.length;
+  const submittedPracticals = data.submissions.filter((s) => s.status !== 'not_submitted').length;
+  const verifiedPracticals = data.submissions.filter((s) => s.status === 'fully_verified').length;
+  const revisionPracticals = data.submissions.filter((s) => s.status === 'revision_required').length;
+  const practicalPct =
+    totalPracticals > 0 ? Math.round((verifiedPracticals / totalPracticals) * 100) : 0;
+
+  const capturedWeeks = data.weeklyMemories.filter((m) => m.is_captured).length;
+  const totalLogMinutes = data.dailyLogs.reduce((acc, l) => acc + l.practice_duration_minutes, 0);
+
+  const scholarLevel = calculateScholarLevel({
+    completedSessions,
+    verifiedPracticals,
+    submittedPracticals,
+    capturedMemories: capturedWeeks,
+    dailyLogsCount: data.dailyLogs.length,
+  });
+
+  const { overdue: overdueTasks, upcoming: upcomingTasks } = useMemo(
+    () => categorizeTasks(data.customTasks),
+    [data.customTasks]
+  );
+  const priorityTasks = useMemo(
+    () => [...overdueTasks, ...upcomingTasks].slice(0, 4),
+    [overdueTasks, upcomingTasks]
+  );
+
+  const nextSession = useMemo(
+    () =>
+      data.sessions.find((s) => progressBySession.get(s.id)?.status === 'in_progress') ??
+      data.sessions.find((s) => {
+        const st = progressBySession.get(s.id)?.status;
+        return !st || st === 'not_started';
+      }) ??
+      null,
+    [data.sessions, progressBySession]
+  );
+
+  const priorityPracticals = useMemo(() => {
+    const score = (activityId: string) => {
+      const st = submissionByActivity.get(activityId)?.status ?? 'not_submitted';
+      if (st === 'revision_required') return 0;
+      if (st === 'not_submitted') return 1;
+      if (st === 'awaiting_professor_review' || st === 'resubmitted' || st === 'submitted') return 2;
+      return 3;
+    };
+    return data.activities
+      .filter((act) => (submissionByActivity.get(act.id)?.status ?? 'not_submitted') !== 'fully_verified')
+      .sort((a, b) => score(a.id) - score(b.id))
+      .slice(0, 3);
+  }, [data.activities, submissionByActivity]);
+
+  const professorFeedback = useMemo(() => {
+    const profId = data.professorProfile?.id;
+    return data.feedback
+      .filter((f) => !profId || f.author_id === profId)
+      .slice(0, 2);
+  }, [data.feedback, data.professorProfile?.id]);
 
   return (
-    <div className="space-y-8">
-      {/* Welcome & Today's Little Boost */}
-      <section className="rounded-3xl bg-[#241C17] border border-[#42342B] p-6 sm:p-8 shadow-xs">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1E1713] border border-[#42342B] text-xs font-medium text-[#87A88D]">
-              <Sparkles className="w-3.5 h-3.5 text-[#C9A45C]" />
-              <span>Level {stats.level.level}: {stats.level.title}</span>
-            </div>
-            <h2 className="font-serif-academic text-3xl sm:text-4xl font-bold text-[#F5EFE4]">
-              Welcome back, {profile?.full_name || 'Yamini'}
-            </h2>
-            <p className="text-sm text-[#D5C9B4] leading-relaxed">
-              {profile?.cohort_label}. Track your syllabus mastery, double-verified practical work,
-              daily study notes, and weekly memory pages.
+    <div className="space-y-6">
+      {/* Compact Welcome + Today's Little Boost */}
+      <section className="academic-card rounded-2xl p-5 sm:p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p className="text-[11px] uppercase tracking-[0.16em] text-moss font-semibold">
+              Student Academic Workspace
             </p>
+            <h1 className="font-serif-academic text-2xl sm:text-3xl font-bold text-forest mt-0.5">
+              Welcome back, {profile?.full_name || 'Scholar'}
+            </h1>
           </div>
-          <div className="flex items-center gap-4 self-start md:self-center">
-            <BloomingBrainSVG className="w-20 h-20 shrink-0" />
-          </div>
+
+          <Link
+            to="/conservatory"
+            className="inline-flex items-center gap-2 self-start sm:self-auto px-3.5 py-2 rounded-xl bg-sage-soft border border-sage-mist hover:border-moss transition"
+          >
+            <Award className="w-4 h-4 text-forest shrink-0" />
+            <span className="text-xs font-semibold text-forest">
+              Lv.{scholarLevel.level} • {scholarLevel.title}
+            </span>
+          </Link>
         </div>
 
-        {/* Today's Little Boost Banner */}
-        <div className="mt-6 p-4 sm:p-5 rounded-2xl bg-[#1E1713] border border-[#C9A45C]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <p className="text-[11px] uppercase tracking-[0.18em] font-semibold text-[#D49A9A]">
-              Today&apos;s Little Boost
-            </p>
-            <p className="font-serif-academic text-lg sm:text-xl italic text-[#F5EFE4]">
-              &ldquo;{currentQuote.quote_text}&rdquo;
-            </p>
-            <p className="text-xs text-[#D5C9B4]">— {currentQuote.attribution}</p>
+        {activeQuote && (
+          <div className="flex items-start sm:items-center justify-between gap-3 pt-3 border-t border-line">
+            <div className="flex items-start gap-2.5 min-w-0">
+              <Sparkles className="w-4 h-4 text-moss shrink-0 mt-0.5 sm:mt-0" />
+              <p className="text-sm text-ink italic leading-relaxed">
+                &ldquo;{activeQuote.quote_text}&rdquo;
+                <span className="not-italic text-xs text-muted ml-2">
+                  — {activeQuote.attribution}
+                </span>
+              </p>
+            </div>
+            {quotes.length > 1 && (
+              <button
+                type="button"
+                onClick={() => setQuoteOffset((v) => v + 1)}
+                className="p-1.5 rounded-lg text-muted hover:text-forest hover:bg-sage-soft transition shrink-0"
+                title="Show another quote"
+                aria-label="Show another motivational quote"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
-          {data.boostQuotes.length > 1 && (
-            <button
-              type="button"
-              onClick={() => setQuoteOffset((v) => v + 1)}
-              className="self-start sm:self-center inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#42342B] bg-[#241C17] text-xs font-medium text-[#D5C9B4] hover:bg-[#2D231D] transition shrink-0"
-            >
-              <RefreshCw className="w-3.5 h-3.5" />
-              Another Note
-            </button>
-          )}
-        </div>
+        )}
       </section>
 
-      {/* Overall Learning Progress (Explicit 3-Layer Distinction) */}
-      <section aria-labelledby="overall-progress-heading" className="space-y-3">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 id="overall-progress-heading" className="font-serif-academic text-2xl font-bold text-[#F5EFE4]">
-            Overall Learning Progress
-          </h3>
-          <span className="text-xs text-[#D5C9B4]">
-            Distinguishing self-marked study, submitted practicals, and professor-verified mastery
-          </span>
+      {/* 3 High-Signal Progress Cards */}
+      <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="academic-card rounded-2xl p-4 flex flex-col justify-between gap-3">
+          <div>
+            <div className="flex items-center justify-between text-xs mb-1.5">
+              <span className="font-semibold uppercase tracking-wider text-forest">
+                Self-Marked Syllabus
+              </span>
+              <BookOpen className="w-4 h-4 text-moss" />
+            </div>
+            <div className="flex items-baseline gap-2">
+              <span className="font-serif-academic text-2xl font-bold text-ink">
+                {completedSessions}/{totalSessions}
+              </span>
+              <span className="text-xs text-muted">sessions ({sessionPct}%)</span>
+            </div>
+            <p className="text-xs text-muted mt-1">
+              {understoodTopics}/{totalTopics} topics marked understood
+            </p>
+          </div>
+          <div className="space-y-2">
+            <div className="h-2 w-full rounded-full bg-sage-soft overflow-hidden">
+              <div
+                className="h-full bg-moss rounded-full transition-all"
+                style={{ width: `${sessionPct}%` }}
+              />
+            </div>
+            <Link
+              to="/syllabus"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-forest hover:text-moss"
+            >
+              Open 6 Foundations &amp; 24 Sessions
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          <div className="p-5 rounded-2xl bg-[#241C17]/80 border border-[#42342B]">
-            <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[#D5C9B4] mb-2">
-              <span>Student-Marked Sessions</span>
-              <BookOpen className="w-4 h-4 text-[#87A88D]" />
+        <div className="academic-card rounded-2xl p-4 flex flex-col justify-between gap-3">
+          <div>
+            <div className="flex items-center justify-between text-xs mb-1.5">
+              <span className="font-semibold uppercase tracking-wider text-forest">
+                Professor-Verified Practicals
+              </span>
+              <ClipboardCheck className="w-4 h-4 text-moss" />
             </div>
-            <p className="font-serif-academic text-3xl font-bold text-[#F5EFE4]">
-              {stats.completedSessions} <span className="text-lg font-normal text-[#D5C9B4]">/ 24</span>
+            <div className="flex items-baseline gap-2">
+              <span className="font-serif-academic text-2xl font-bold text-ink">
+                {verifiedPracticals}/{totalPracticals}
+              </span>
+              <span className="text-xs text-muted">verified ({practicalPct}%)</span>
+            </div>
+            <p className="text-xs text-muted mt-1">
+              {submittedPracticals} Stage-1 submitted
+              {revisionPracticals > 0 ? ` · ${revisionPracticals} revision needed` : ''}
             </p>
-            <p className="text-xs text-[#D5C9B4] mt-1">
-              {stats.inProgressSessions} currently in progress
-            </p>
-            <div className="mt-3 h-2 rounded-full bg-[#2D231D] overflow-hidden">
+          </div>
+          <div className="space-y-2">
+            <div className="h-2 w-full rounded-full bg-sage-soft overflow-hidden">
               <div
-                className="h-full bg-[#87A88D] rounded-full transition-all"
-                style={{ width: `${Math.round((stats.completedSessions / 24) * 100)}%` }}
+                className="h-full bg-moss rounded-full transition-all"
+                style={{ width: `${practicalPct}%` }}
               />
             </div>
-          </div>
-
-          <div className="p-5 rounded-2xl bg-[#241C17]/80 border border-[#42342B]">
-            <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[#D5C9B4] mb-2">
-              <span>Stage 1: Submitted Practicals</span>
-              <Clock className="w-4 h-4 text-[#C9A45C]" />
-            </div>
-            <p className="font-serif-academic text-3xl font-bold text-[#F5EFE4]">
-              {stats.submittedPracticals}{' '}
-              <span className="text-lg font-normal text-[#D5C9B4]">/ {stats.totalActivities}</span>
-            </p>
-            <p className="text-xs text-[#D5C9B4] mt-1">
-              {stats.awaitingReview} awaiting review • {stats.revisionRequired} revision needed
-            </p>
-            <div className="mt-3 h-2 rounded-full bg-[#2D231D] overflow-hidden">
-              <div
-                className="h-full bg-[#C9A45C] rounded-full transition-all"
-                style={{
-                  width: `${stats.totalActivities ? Math.round((stats.submittedPracticals / stats.totalActivities) * 100) : 0}%`,
-                }}
-              />
-            </div>
-          </div>
-
-          <div className="p-5 rounded-2xl bg-[#241C17]/80 border border-[#87A88D]/50">
-            <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[#BFE6CB] mb-2">
-              <span>Stage 2: Professor-Verified</span>
-              <ShieldCheck className="w-4 h-4 text-[#87A88D]" />
-            </div>
-            <p className="font-serif-academic text-3xl font-bold text-[#BFE6CB]">
-              {stats.verifiedPracticals}{' '}
-              <span className="text-lg font-normal text-[#D5C9B4]">/ {stats.totalActivities}</span>
-            </p>
-            <p className="text-xs text-[#D5C9B4] mt-1">
-              Officially complete via double verification
-            </p>
-            <div className="mt-3 h-2 rounded-full bg-[#2D231D] overflow-hidden">
-              <div
-                className="h-full bg-[#87A88D] rounded-full transition-all"
-                style={{
-                  width: `${stats.totalActivities ? Math.round((stats.verifiedPracticals / stats.totalActivities) * 100) : 0}%`,
-                }}
-              />
-            </div>
-          </div>
-
-          <div className="p-5 rounded-2xl bg-[#241C17]/80 border border-[#42342B]">
-            <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[#D5C9B4] mb-2">
-              <span>Weekly Activity Summary</span>
-              <Feather className="w-4 h-4 text-[#D49A9A]" />
-            </div>
-            <p className="font-serif-academic text-3xl font-bold text-[#F5EFE4]">
-              {stats.recentLogs.length}{' '}
-              <span className="text-lg font-normal text-[#D5C9B4]">logs (7d)</span>
-            </p>
-            <p className="text-xs text-[#D5C9B4] mt-1">
-              {stats.recentMinutes} study mins • {stats.capturedMemories}/12 memories captured
-            </p>
             <Link
-              to="/logs"
-              className="inline-block mt-2.5 text-xs font-medium text-[#87A88D] hover:underline"
+              to="/practicals"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-forest hover:text-moss"
             >
-              Open Daily Learning Log →
+              Manage Practical Verification
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        </div>
+
+        <div className="academic-card rounded-2xl p-4 flex flex-col justify-between gap-3">
+          <div>
+            <div className="flex items-center justify-between text-xs mb-1.5">
+              <span className="font-semibold uppercase tracking-wider text-forest">
+                Study Rhythm &amp; Tasks
+              </span>
+              <Clock className="w-4 h-4 text-moss" />
+            </div>
+            <div className="flex items-baseline gap-2">
+              <span className="font-serif-academic text-2xl font-bold text-ink">
+                {Math.round((totalLogMinutes / 60) * 10) / 10} hrs
+              </span>
+              <span className="text-xs text-muted">across {data.dailyLogs.length} logs</span>
+            </div>
+            <p className="text-xs text-muted mt-1">
+              {capturedWeeks}/12 weekly memories · {overdueTasks.length + upcomingTasks.length} open tasks
+            </p>
+          </div>
+          <div className="flex items-center justify-between pt-2 border-t border-line text-xs font-semibold">
+            <Link to="/logs" className="text-forest hover:text-moss">
+              + Daily Log
+            </Link>
+            <Link to="/memories" className="text-forest hover:text-moss">
+              Weekly Capture
             </Link>
           </div>
         </div>
       </section>
 
-      {/* Quick Navigation */}
-      <section className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <Link
-          to="/syllabus"
-          className="p-4 rounded-2xl bg-[#1E1713] border border-[#42342B] hover:border-[#87A88D] transition flex items-center gap-3"
-        >
-          <BookOpen className="w-5 h-5 text-[#87A88D] shrink-0" />
-          <div className="min-w-0">
-            <p className="text-sm font-semibold text-[#F5EFE4] truncate">Syllabus Explorer</p>
-            <p className="text-xs text-[#D5C9B4] truncate">24 Sessions & Notes</p>
+      {/* Priority Workspace: Focus Today + Pending Practicals & Feedback */}
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        {/* Left Column: Next Session Target & Active Custom Tasks */}
+        <div className="academic-card rounded-2xl p-5 space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-serif-academic text-xl font-bold text-forest flex items-center gap-2">
+              <ListTodo className="w-5 h-5 text-moss" />
+              Today&apos;s Focus &amp; Tasks
+            </h2>
+            <Link
+              to="/tasks"
+              className="text-xs font-semibold text-forest hover:text-moss"
+            >
+              All Tasks →
+            </Link>
           </div>
-        </Link>
-        <Link
-          to="/practicals"
-          className="p-4 rounded-2xl bg-[#1E1713] border border-[#42342B] hover:border-[#C9A45C] transition flex items-center gap-3"
-        >
-          <ShieldCheck className="w-5 h-5 text-[#C9A45C] shrink-0" />
-          <div className="min-w-0">
-            <p className="text-sm font-semibold text-[#F5EFE4] truncate">Submit Practical</p>
-            <p className="text-xs text-[#D5C9B4] truncate">Double Verification</p>
+
+          {nextSession && (
+            <Link
+              to={`/sessions/${nextSession.session_number}`}
+              className="block p-3.5 rounded-xl bg-sage-soft border border-sage-mist/80 hover:border-moss transition"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] uppercase tracking-wider font-semibold text-forest">
+                  Next Syllabus Target
+                </span>
+                <span className="text-xs text-muted">
+                  Session {nextSession.session_number}
+                  {weekById.get(nextSession.week_id)
+                    ? ` · Week ${weekById.get(nextSession.week_id)?.week_number}`
+                    : ''}
+                </span>
+              </div>
+              <p className="font-medium text-sm text-ink mt-1">{nextSession.title}</p>
+            </Link>
+          )}
+
+          {priorityTasks.length > 0 ? (
+            <div className="space-y-2">
+              {priorityTasks.map((task) => {
+                const isOverdue = overdueTasks.some((t) => t.id === task.id);
+                return (
+                  <Link
+                    key={task.id}
+                    to="/tasks"
+                    className="flex items-center justify-between gap-3 p-3 rounded-xl bg-ivory-muted border border-line hover:border-moss transition"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-ink truncate">{task.title}</p>
+                      <p className="text-xs text-muted mt-0.5 flex items-center gap-2">
+                        <span className="capitalize">{task.priority} priority</span>
+                        {task.due_date && (
+                          <span className="inline-flex items-center gap-1">
+                            <CalendarClock className="w-3 h-3" />
+                            {task.due_date}
+                          </span>
+                        )}
+                      </p>
+                    </div>
+                    {isOverdue ? (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-[var(--status-danger-bg)] text-[var(--status-danger-text)] border border-[var(--status-danger-border)] shrink-0">
+                        <AlertTriangle className="w-3 h-3" />
+                        Overdue
+                      </span>
+                    ) : (
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-card text-muted border border-line shrink-0">
+                        {task.status === 'in_progress' ? 'In progress' : 'Pending'}
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="p-4 rounded-xl bg-ivory-muted border border-line text-sm text-muted flex items-center justify-between gap-3">
+              <span>No pending personal tasks.</span>
+              <Link to="/tasks" className="text-xs font-semibold text-forest hover:text-moss">
+                + Add Task
+              </Link>
+            </div>
+          )}
+        </div>
+
+        {/* Right Column: Pending Practicals & Latest Professor Feedback */}
+        <div className="academic-card rounded-2xl p-5 space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-serif-academic text-xl font-bold text-forest flex items-center gap-2">
+              <ClipboardCheck className="w-5 h-5 text-moss" />
+              Practicals &amp; Feedback
+            </h2>
+            <Link
+              to="/practicals"
+              className="text-xs font-semibold text-forest hover:text-moss"
+            >
+              Open Practicals →
+            </Link>
           </div>
-        </Link>
-        <Link
-          to="/memories"
-          className="p-4 rounded-2xl bg-[#1E1713] border border-[#42342B] hover:border-[#D49A9A] transition flex items-center gap-3"
-        >
-          <Camera className="w-5 h-5 text-[#D49A9A] shrink-0" />
-          <div className="min-w-0">
-            <p className="text-sm font-semibold text-[#F5EFE4] truncate">Capture &amp; There You Are!</p>
-            <p className="text-xs text-[#D5C9B4] truncate">12 Weekly Memories</p>
+
+          {priorityPracticals.length > 0 ? (
+            <div className="space-y-2">
+              {priorityPracticals.map((act) => {
+                const status = submissionByActivity.get(act.id)?.status ?? 'not_submitted';
+                return (
+                  <Link
+                    key={act.id}
+                    to={`/practicals?activity=${act.id}`}
+                    className="flex items-center justify-between gap-3 p-3 rounded-xl bg-ivory-muted border border-line hover:border-moss transition"
+                  >
+                    <p className="text-sm font-medium text-ink truncate min-w-0">
+                      {act.title}
+                    </p>
+                    <div className="shrink-0">
+                      <PracticalStatusBadge status={status} />
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="p-3.5 rounded-xl bg-[var(--status-success-bg)] border border-[var(--status-success-border)] text-sm text-[var(--status-success-text)] flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              All active practical exercises are verified!
+            </div>
+          )}
+
+          <div className="pt-3 border-t border-line space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold uppercase tracking-wider text-forest flex items-center gap-1.5">
+                <MessageSquareText className="w-3.5 h-3.5 text-moss" />
+                Latest Professor Guidance
+              </span>
+              <Link to="/feedback" className="text-xs font-semibold text-forest hover:text-moss">
+                Respond / View All →
+              </Link>
+            </div>
+            {professorFeedback.length > 0 ? (
+              professorFeedback.map((fb) => (
+                <div
+                  key={fb.id}
+                  className="p-3 rounded-xl bg-ivory-muted border border-line text-xs space-y-1"
+                >
+                  <div className="flex items-center justify-between text-forest">
+                    <span className="capitalize font-semibold">
+                      {fb.feedback_type.replace('_', ' ')}
+                    </span>
+                    <span className="text-muted">
+                      {new Date(fb.created_at).toLocaleDateString()}
+                    </span>
+                  </div>
+                  <p className="text-ink line-clamp-2">{fb.comment_text}</p>
+                </div>
+              ))
+            ) : (
+              <p className="text-xs text-muted">
+                Professor notes and revision feedback will appear here once submitted work is reviewed.
+              </p>
+            )}
           </div>
-        </Link>
-        <Link
-          to="/conservatory"
-          className="p-4 rounded-2xl bg-[#1E1713] border border-[#42342B] hover:border-[#87A88D] transition flex items-center gap-3"
-        >
-          <Sparkles className="w-5 h-5 text-[#87A88D] shrink-0" />
-          <div className="min-w-0">
-            <p className="text-sm font-semibold text-[#F5EFE4] truncate">Conservatory &amp; Wins</p>
-            <p className="text-xs text-[#D5C9B4] truncate">Garden, Jar &amp; Letters</p>
-          </div>
-        </Link>
+        </div>
       </section>
 
-      {/* Six Foundation Cards */}
-      <section className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h3 className="font-serif-academic text-2xl font-bold text-[#F5EFE4]">
-            Six Academic Foundations
-          </h3>
-          <Link to="/syllabus" className="text-xs font-medium text-[#87A88D] hover:underline">
-            Explore full hierarchy →
+      {/* Compact Six Foundations Overview */}
+      <section className="academic-card rounded-2xl p-5 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 className="font-serif-academic text-xl font-bold text-forest">
+              Six Foundations Progress
+            </h2>
+            <p className="text-xs text-muted">
+              Explore week-by-week and session-level study records in the Syllabus.
+            </p>
+          </div>
+          <Link
+            to="/syllabus"
+            className="text-xs font-semibold text-forest hover:text-moss shrink-0"
+          >
+            View 12 Weeks &amp; 24 Sessions →
           </Link>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5">
           {data.foundations.map((f) => {
             const fSessions = data.sessions.filter((s) => s.foundation_id === f.id);
-            const fCompleted = fSessions.filter(
-              (s) => stats.progressMap.get(s.id)?.status === 'completed'
+            const fDone = fSessions.filter(
+              (s) => progressBySession.get(s.id)?.status === 'completed'
             ).length;
-            const fPracticals = data.activities.filter((a) =>
-              fSessions.some((s) => s.id === a.session_id)
-            );
-            const fVerified = fPracticals.filter(
-              (a) => stats.submissionByActivity.get(a.id)?.status === 'fully_verified'
-            ).length;
-
-            const accentBorder =
-              f.accent_theme === 'dusty_rose'
-                ? 'border-t-[#D49A9A]'
-                : f.accent_theme === 'antique_gold'
-                  ? 'border-t-[#C9A45C]'
-                  : 'border-t-[#87A88D]';
+            const pct = fSessions.length > 0 ? Math.round((fDone / fSessions.length) * 100) : 0;
 
             return (
               <Link
                 key={f.id}
                 to={`/syllabus?foundation=${f.foundation_number}`}
-                className={`p-5 rounded-2xl bg-[#1E1713] border border-[#42342B] border-t-4 ${accentBorder} hover:shadow-md transition flex flex-col justify-between`}
+                className="p-3.5 rounded-xl bg-ivory-muted border border-line hover:border-moss transition space-y-2.5"
               >
-                <div>
-                  <p className="text-[11px] uppercase tracking-[0.16em] text-[#D5C9B4] font-semibold">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-semibold text-forest">
                     Foundation {f.foundation_number}
-                  </p>
-                  <h4 className="font-serif-academic text-xl font-bold text-[#F5EFE4] mt-1 leading-snug">
-                    {f.title.replace(/^FOUNDATION \d+:\s*/i, '')}
-                  </h4>
-                  <p className="text-xs text-[#D5C9B4] mt-2 line-clamp-2">{f.description}</p>
+                  </span>
+                  <span className="text-muted">
+                    {fDone}/{fSessions.length} sessions
+                  </span>
                 </div>
-                <div className="mt-4 pt-3 border-t border-[#42342B] flex items-center justify-between text-xs">
-                  <span className="text-[#F5EFE4] font-medium">
-                    Sessions: {fCompleted}/{fSessions.length}
-                  </span>
-                  <span className="text-[#87A88D] font-medium">
-                    Verified: {fVerified}/{fPracticals.length}
-                  </span>
+                <p className="font-serif-academic text-base font-bold text-ink line-clamp-1">
+                  {f.title}
+                </p>
+                <div className="h-2 w-full rounded-full bg-sage-soft overflow-hidden">
+                  <div
+                    className="h-full bg-moss rounded-full transition-all"
+                    style={{ width: `${pct}%` }}
+                  />
                 </div>
               </Link>
             );
@@ -357,218 +478,31 @@ export function StudentDashboard({ data }: { data: TrackerDataset }) {
         </div>
       </section>
 
-      {/* Twelve-Week Progress & Twenty-Four Session Overview */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="p-6 rounded-2xl bg-[#241C17]/80 border border-[#42342B]">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-serif-academic text-2xl font-bold text-[#F5EFE4]">
-              Twelve-Week Progress
-            </h3>
-            <CalendarCheck className="w-5 h-5 text-[#87A88D]" />
-          </div>
-          <div className="space-y-3">
-            {data.weeks.map((w) => {
-              const wSessions = data.sessions.filter((s) => s.week_id === w.id);
-              const wDone = wSessions.filter(
-                (s) => stats.progressMap.get(s.id)?.status === 'completed'
-              ).length;
-              const mem = data.weeklyMemories.find((m) => m.week_id === w.id);
-              return (
-                <div key={w.id} className="p-3 rounded-xl bg-[#1E1713] border border-[#42342B]">
-                  <div className="flex items-center justify-between gap-2 text-xs font-medium text-[#F5EFE4]">
-                    <span className="truncate">{w.title}</span>
-                    <span className="shrink-0 text-[#D5C9B4]">
-                      {wDone}/{wSessions.length} sessions
-                      {mem?.is_captured ? ' • Memory ✓' : ''}
-                    </span>
-                  </div>
-                  <div className="mt-2 h-1.5 rounded-full bg-[#2D231D] overflow-hidden">
-                    <div
-                      className="h-full bg-[#87A88D] rounded-full"
-                      style={{
-                        width: `${wSessions.length ? Math.round((wDone / wSessions.length) * 100) : 0}%`,
-                      }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* 24-Session Overview Matrix */}
-        <div className="p-6 rounded-2xl bg-[#241C17]/80 border border-[#42342B]">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-serif-academic text-2xl font-bold text-[#F5EFE4]">
-              Twenty-Four Session Overview
-            </h3>
-            <span className="text-xs text-[#D5C9B4]">Click any session</span>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-            {data.sessions.map((s) => {
-              const st = stats.progressMap.get(s.id)?.status ?? 'not_started';
-              const tone =
-                st === 'completed'
-                  ? 'bg-[#163826]/90 border-[#87A88D]/60 text-[#BFE6CB]'
-                  : st === 'in_progress'
-                    ? 'bg-[#332717] border-[#C9A45C]/60 text-[#E8CF96]'
-                    : 'bg-[#1E1713] border-[#42342B] text-[#D5C9B4]';
-              return (
-                <Link
-                  key={s.id}
-                  to={`/sessions/${s.session_number}`}
-                  className={`p-2.5 rounded-xl border text-left hover:shadow-xs transition ${tone}`}
-                >
-                  <p className="text-[10px] font-semibold uppercase tracking-wider">
-                    Session {s.session_number}
-                  </p>
-                  <p className="text-xs font-medium line-clamp-2 mt-0.5 text-[#F5EFE4]">
-                    {s.title.replace(/^Session \d+:\s*/i, '')}
-                  </p>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      <LondonArchDivider label="Accountability & Feedback" />
-
-      {/* Upcoming Targets, Pending Practicals, Professor Feedback, Recent Achievements */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Upcoming Learning Targets */}
-        <div className="p-6 rounded-2xl bg-[#1E1713] border border-[#42342B] space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="font-serif-academic text-xl font-bold text-[#F5EFE4] flex items-center gap-2">
-              <Target className="w-5 h-5 text-[#87A88D]" />
-              Upcoming Learning Targets
-            </h3>
-          </div>
-          {upcomingSessions.length === 0 ? (
-            <p className="text-sm text-[#D5C9B4]">All 24 syllabus sessions are marked completed!</p>
-          ) : (
-            <div className="space-y-2.5">
-              {upcomingSessions.map((s) => {
-                const prog = stats.progressMap.get(s.id);
-                return (
-                  <Link
-                    key={s.id}
-                    to={`/sessions/${s.session_number}`}
-                    className="block p-3.5 rounded-xl bg-[#241C17]/80 border border-[#42342B] hover:border-[#87A88D] transition"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-semibold text-[#F5EFE4] truncate">{s.title}</span>
-                      <SessionStatusBadge status={prog?.status ?? 'not_started'} />
-                    </div>
-                    {prog?.target_date && (
-                      <p className="text-xs text-[#D5C9B4] mt-1">Target date: {prog.target_date}</p>
-                    )}
-                  </Link>
-                );
-              })}
-            </div>
-          )}
-        </div>
-
-        {/* Pending Practical Submissions */}
-        <div className="p-6 rounded-2xl bg-[#1E1713] border border-[#42342B] space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="font-serif-academic text-xl font-bold text-[#F5EFE4] flex items-center gap-2">
-              <CheckCircle2 className="w-5 h-5 text-[#C9A45C]" />
-              Pending Practical Submissions
-            </h3>
-            <Link to="/practicals" className="text-xs font-medium text-[#87A88D] hover:underline">
-              View all →
-            </Link>
-          </div>
-          {pendingActivities.length === 0 ? (
-            <p className="text-sm text-[#D5C9B4]">No pending practical submissions right now.</p>
-          ) : (
-            <div className="space-y-2.5">
-              {pendingActivities.map((act) => {
-                const sub = stats.submissionByActivity.get(act.id);
-                const sess = data.sessions.find((s) => s.id === act.session_id);
-                return (
-                  <Link
-                    key={act.id}
-                    to={`/sessions/${sess?.session_number ?? 1}`}
-                    className="block p-3.5 rounded-xl bg-[#241C17]/80 border border-[#42342B] hover:border-[#C9A45C] transition"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <p className="text-sm font-semibold text-[#F5EFE4] truncate">{act.title}</p>
-                        <p className="text-xs text-[#D5C9B4] truncate">{sess?.title}</p>
-                      </div>
-                      <PracticalStatusBadge status={sub?.status ?? 'not_submitted'} />
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
-          )}
-        </div>
-
-        {/* Professor Feedback */}
-        <div className="p-6 rounded-2xl bg-[#1E1713] border border-[#42342B] space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="font-serif-academic text-xl font-bold text-[#F5EFE4] flex items-center gap-2">
-              <MessageSquareText className="w-5 h-5 text-[#D49A9A]" />
-              Professor Feedback
-            </h3>
-            <Link to="/feedback" className="text-xs font-medium text-[#87A88D] hover:underline">
-              Open feedback &amp; clarify →
-            </Link>
-          </div>
-          {professorFeedback.length === 0 ? (
-            <p className="text-sm text-[#D5C9B4]">
-              No professor feedback yet. Submit a practical with Stage 1 self-verification to begin review.
+      {/* Compact Recent Achievements Strip */}
+      <section className="rounded-2xl bg-sand-soft border border-sand p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <Award className="w-5 h-5 text-forest shrink-0" />
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-forest">
+              {data.achievements.length} Milestone Badges &amp; {data.jarWins.length} Jar of Wins Stars
             </p>
-          ) : (
-            <div className="space-y-2.5">
-              {professorFeedback.map((fb) => (
-                <div key={fb.id} className="p-3.5 rounded-xl bg-[#241C17]/80 border border-[#42342B]">
-                  <div className="flex items-center justify-between text-xs text-[#D5C9B4] mb-1">
-                    <span className="uppercase tracking-wider font-semibold text-[#D49A9A]">
-                      {fb.feedback_type.replace(/_/g, ' ')}
-                    </span>
-                    <span>{new Date(fb.created_at).toLocaleDateString()}</span>
-                  </div>
-                  <p className="text-sm text-[#F5EFE4]">{fb.comment_text}</p>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Recent Achievements */}
-        <div className="p-6 rounded-2xl bg-[#1E1713] border border-[#42342B] space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="font-serif-academic text-xl font-bold text-[#F5EFE4] flex items-center gap-2">
-              <Award className="w-5 h-5 text-[#C9A45C]" />
-              Recent Achievements
-            </h3>
-            <Link to="/conservatory" className="text-xs font-medium text-[#87A88D] hover:underline">
-              Tiny Wins Museum →
-            </Link>
-          </div>
-          {data.achievements.length === 0 ? (
-            <p className="text-sm text-[#D5C9B4]">
-              Milestones appear here automatically as you log study reflections, complete sessions, and earn verified practicals.
+            <p className="text-xs text-muted truncate">
+              {data.achievements.length > 0
+                ? `Latest: ${data.achievements
+                    .slice(0, 3)
+                    .map((a) => a.title)
+                    .join(' · ')}`
+                : 'Complete syllabus sessions and verified practicals to unlock badges in the Conservatory.'}
             </p>
-          ) : (
-            <div className="space-y-2.5">
-              {data.achievements.slice(0, 4).map((ach) => (
-                <div key={ach.id} className="p-3.5 rounded-xl bg-[#332717]/70 border border-[#C9A45C]/40 flex items-start gap-3">
-                  <Award className="w-5 h-5 text-[#C9A45C] shrink-0 mt-0.5" />
-                  <div>
-                    <p className="text-sm font-semibold text-[#F5EFE4]">{ach.title}</p>
-                    <p className="text-xs text-[#D5C9B4]">{ach.description}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
+          </div>
         </div>
+        <Link
+          to="/conservatory"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-forest hover:text-moss shrink-0"
+        >
+          Open Conservatory
+          <ArrowRight className="w-3.5 h-3.5" />
+        </Link>
       </section>
     </div>
   );

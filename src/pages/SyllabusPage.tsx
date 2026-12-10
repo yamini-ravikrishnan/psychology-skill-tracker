@@ -34,26 +34,26 @@ export function SyllabusPage({ data }: { data: TrackerDataset }) {
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <p className="text-xs uppercase tracking-[0.18em] text-[#D49A9A] font-semibold">
+          <p className="text-xs uppercase tracking-[0.18em] text-moss font-semibold">
             Authoritative Curriculum
           </p>
-          <h2 className="font-serif-academic text-3xl sm:text-4xl font-bold text-[#F5EFE4] mt-1">
+          <h2 className="font-serif-academic text-3xl sm:text-4xl font-bold text-forest mt-1">
             6 Foundations • 12 Weeks • 24 Sessions
           </h2>
-          <p className="text-sm text-[#D5C9B4] mt-1">
+          <p className="text-sm text-muted mt-1">
             Preserved verbatim from the official syllabus: Foundation → Week → Session → Topics →
             Objectives → Activities → Evidence → Assessment.
           </p>
         </div>
 
         <div className="relative w-full md:w-72">
-          <Search className="w-4 h-4 text-[#D5C9B4] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter topics or sessions..."
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#1E1713] border border-[#42342B] text-sm text-[#F5EFE4] focus:outline-none focus:ring-2 focus:ring-[#C9A45C]/40"
+            className="academic-input w-full pl-10 pr-4 py-2.5 rounded-xl text-sm"
           />
         </div>
       </div>
@@ -68,8 +68,8 @@ export function SyllabusPage({ data }: { data: TrackerDataset }) {
           }}
           className={`px-3.5 py-2 rounded-xl text-xs font-medium border transition ${
             selectedFoundation === 0
-              ? 'bg-[#1C3329] text-[#F5EFE4] border-[#87A88D]'
-              : 'bg-[#241C17] text-[#D5C9B4] border-[#42342B] hover:bg-[#2D231D]'
+              ? 'bg-forest text-white border-forest shadow-2xs'
+              : 'bg-card text-ink border-line hover:bg-sage-soft'
           }`}
         >
           All 6 Foundations
@@ -84,8 +84,8 @@ export function SyllabusPage({ data }: { data: TrackerDataset }) {
             }}
             className={`px-3.5 py-2 rounded-xl text-xs font-medium border transition ${
               selectedFoundation === f.foundation_number
-                ? 'bg-[#1C3329] text-[#F5EFE4] border-[#87A88D]'
-                : 'bg-[#241C17] text-[#D5C9B4] border-[#42342B] hover:bg-[#2D231D]'
+                ? 'bg-forest text-white border-forest shadow-2xs'
+                : 'bg-card text-ink border-line hover:bg-sage-soft'
             }`}
           >
             Foundation {f.foundation_number}
@@ -100,17 +100,17 @@ export function SyllabusPage({ data }: { data: TrackerDataset }) {
           return (
             <section
               key={foundation.id}
-              className="rounded-3xl bg-[#241C17]/80 border border-[#42342B] p-5 sm:p-7 space-y-5"
+              className="academic-card rounded-3xl p-5 sm:p-7 space-y-5"
             >
-              <div className="border-b border-[#42342B] pb-4">
-                <div className="flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-[#87A88D] font-semibold">
+              <div className="border-b border-line pb-4">
+                <div className="flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-moss font-semibold">
                   <Layers className="w-4 h-4" />
                   <span>Foundation {foundation.foundation_number}</span>
                 </div>
-                <h3 className="font-serif-academic text-2xl sm:text-3xl font-bold text-[#F5EFE4] mt-1">
+                <h3 className="font-serif-academic text-2xl sm:text-3xl font-bold text-forest mt-1">
                   {foundation.title}
                 </h3>
-                <p className="text-sm text-[#D5C9B4] mt-1">{foundation.description}</p>
+                <p className="text-sm text-muted mt-1">{foundation.description}</p>
               </div>
 
               <div className="space-y-6">
@@ -119,12 +119,12 @@ export function SyllabusPage({ data }: { data: TrackerDataset }) {
                   return (
                     <div key={week.id} className="space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h4 className="font-serif-academic text-xl font-bold text-[#F5EFE4]">
+                        <h4 className="font-serif-academic text-xl font-bold text-forest">
                           {week.title}
                         </h4>
                         <Link
                           to={`/memories?week=${week.week_number}`}
-                          className="text-xs font-medium text-[#D49A9A] hover:underline"
+                          className="text-xs font-semibold text-moss hover:text-forest hover:underline"
                         >
                           Week {week.week_number} Memory Page →
                         </Link>
@@ -149,15 +149,15 @@ export function SyllabusPage({ data }: { data: TrackerDataset }) {
                           return (
                             <div
                               key={session.id}
-                              className="p-5 rounded-2xl bg-[#1E1713] border border-[#42342B] flex flex-col justify-between space-y-4"
+                              className="p-5 rounded-2xl bg-ivory-muted border border-line flex flex-col justify-between space-y-4"
                             >
                               <div className="space-y-3">
                                 <div className="flex items-start justify-between gap-2">
                                   <div className="min-w-0">
-                                    <span className="text-[11px] uppercase tracking-wider font-semibold text-[#C9A45C]">
+                                    <span className="text-[11px] uppercase tracking-wider font-semibold text-moss">
                                       Week {week.week_number} • Session {session.session_number}
                                     </span>
-                                    <h5 className="font-serif-academic text-xl font-bold text-[#F5EFE4] mt-0.5">
+                                    <h5 className="font-serif-academic text-xl font-bold text-forest mt-0.5">
                                       {session.title}
                                     </h5>
                                   </div>
@@ -166,13 +166,13 @@ export function SyllabusPage({ data }: { data: TrackerDataset }) {
 
                                 {/* Topics */}
                                 <div>
-                                  <p className="text-xs font-semibold uppercase tracking-wider text-[#D5C9B4] mb-1.5">
+                                  <p className="text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
                                     Learning Topics ({sTopics.length})
                                   </p>
-                                  <ul className="space-y-1 text-xs text-[#F5EFE4]">
+                                  <ul className="space-y-1 text-xs text-ink">
                                     {sTopics.map((t) => (
                                       <li key={t.id} className="flex items-start gap-1.5">
-                                        <span className="text-[#87A88D] mt-0.5">•</span>
+                                        <span className="text-moss mt-0.5">•</span>
                                         <span>{t.title}</span>
                                       </li>
                                     ))}
@@ -181,11 +181,11 @@ export function SyllabusPage({ data }: { data: TrackerDataset }) {
 
                                 {/* Objectives preview */}
                                 {sObjectives.length > 0 && (
-                                  <div className="pt-2 border-t border-[#42342B]/80">
-                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#D5C9B4] mb-1">
+                                  <div className="pt-2 border-t border-line">
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-muted mb-1">
                                       Syllabus-Derived Objectives
                                     </p>
-                                    <p className="text-xs text-[#D5C9B4] line-clamp-2">
+                                    <p className="text-xs text-muted line-clamp-2">
                                       {sObjectives.map((o) => o.objective_text).join(' ')}
                                     </p>
                                   </div>
@@ -197,10 +197,10 @@ export function SyllabusPage({ data }: { data: TrackerDataset }) {
                                   return (
                                     <div
                                       key={act.id}
-                                      className="p-3 rounded-xl bg-[#241C17]/80 border border-[#42342B] space-y-1.5"
+                                      className="p-3 rounded-xl bg-card border border-line space-y-1.5"
                                     >
                                       <div className="flex flex-wrap items-center justify-between gap-1.5">
-                                        <span className="text-xs font-semibold text-[#F5EFE4]">
+                                        <span className="text-xs font-semibold text-ink">
                                           {act.title}
                                         </span>
                                         <PracticalStatusBadge status={sub?.status ?? 'not_submitted'} />
@@ -216,7 +216,7 @@ export function SyllabusPage({ data }: { data: TrackerDataset }) {
 
                               <Link
                                 to={`/sessions/${session.session_number}`}
-                                className="inline-flex items-center justify-center gap-2 w-full min-h-[42px] py-2.5 px-4 rounded-xl bg-[#1C3329] border border-[#C9A45C]/50 text-[#F5EFE4] text-xs font-medium hover:bg-[#274437] transition"
+                                className="btn-moss inline-flex items-center justify-center gap-2 w-full min-h-[42px] py-2.5 px-4 rounded-xl text-xs font-semibold transition"
                               >
                                 <BookOpen className="w-4 h-4" />
                                 Open Session Workspace

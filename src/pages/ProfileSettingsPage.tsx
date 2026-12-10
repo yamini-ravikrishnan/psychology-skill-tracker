@@ -102,14 +102,14 @@ export function ProfileSettingsPage({
   return (
     <div className="space-y-8">
       <div>
-        <p className="text-xs uppercase tracking-[0.18em] text-[#87A88D] font-semibold flex items-center gap-1.5">
+        <p className="text-xs uppercase tracking-[0.18em] text-moss font-semibold flex items-center gap-1.5">
           <UserCog className="w-4 h-4" />
           Account &amp; Study Preferences
         </p>
-        <h2 className="font-serif-academic text-3xl sm:text-4xl font-bold text-[#F5EFE4] mt-1">
+        <h2 className="font-serif-academic text-3xl sm:text-4xl font-bold text-forest mt-1">
           Profile Settings
         </h2>
-        <p className="text-sm text-[#D5C9B4] mt-1">
+        <p className="text-sm text-muted mt-1">
           Update your display name and topic confidence notes. Security fields (username, role, and
           account activation) are server-locked.
         </p>
@@ -119,20 +119,20 @@ export function ProfileSettingsPage({
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <form
           onSubmit={handleSaveDisplayName}
-          className="lg:col-span-7 p-6 rounded-3xl bg-[#1E1713] border border-[#42342B] space-y-4"
+          className="academic-card lg:col-span-7 p-6 rounded-3xl space-y-4"
         >
-          <h3 className="font-serif-academic text-2xl font-bold text-[#F5EFE4]">
+          <h3 className="font-serif-academic text-2xl font-bold text-forest">
             Personal Display Name
           </h3>
 
           {profileErr && (
-            <div className="p-3 rounded-xl bg-[#3F1F22] border border-[#D49A9A] text-[#F6C8CA] text-xs flex items-center gap-2">
+            <div className="p-3 rounded-xl bg-[var(--status-danger-bg)] border border-[var(--status-danger-border)] text-[var(--status-danger-text)] text-xs flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{profileErr}</span>
             </div>
           )}
           {profileMsg && (
-            <div className="p-3 rounded-xl bg-[#163826] border border-[#87A88D] text-[#BFE6CB] text-xs flex items-center gap-2">
+            <div className="p-3 rounded-xl bg-[var(--status-success-bg)] border border-[var(--status-success-border)] text-[var(--status-success-text)] text-xs flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
               <span>{profileMsg}</span>
             </div>
@@ -141,7 +141,7 @@ export function ProfileSettingsPage({
           <div>
             <label
               htmlFor="display-name"
-              className="block text-xs font-semibold uppercase tracking-wider text-[#D5C9B4] mb-1.5"
+              className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5"
             >
               Display Name
             </label>
@@ -151,60 +151,60 @@ export function ProfileSettingsPage({
               required
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#241C17]/80 border border-[#42342B] text-sm text-[#F5EFE4]"
+              className="academic-input w-full px-3.5 py-2.5 rounded-xl text-sm"
             />
           </div>
 
           <button
             type="submit"
             disabled={savingProfile}
-            className="inline-flex items-center gap-2 min-h-[42px] px-5 py-2.5 rounded-xl bg-[#1C3329] border border-[#C9A45C]/55 text-[#F5EFE4] text-sm font-medium hover:bg-[#274437] disabled:opacity-50"
+            className="btn-moss inline-flex items-center gap-2 min-h-[42px] px-5 py-2.5 rounded-xl text-sm font-semibold disabled:opacity-50"
           >
             <Save className="w-4 h-4" />
             {savingProfile ? 'Saving...' : 'Save Display Name'}
           </button>
         </form>
 
-        <div className="lg:col-span-5 p-6 rounded-3xl bg-[#241C17]/85 border border-[#42342B] space-y-3">
-          <div className="flex items-center gap-2 text-xs uppercase tracking-wider font-semibold text-[#87A88D]">
-            <Lock className="w-4 h-4" />
+        <div className="academic-card lg:col-span-5 p-6 rounded-3xl space-y-3 bg-sage-soft/45">
+          <div className="flex items-center gap-2 text-xs uppercase tracking-wider font-semibold text-forest">
+            <Lock className="w-4 h-4 text-moss" />
             <span>Protected Security Fields (Read-Only)</span>
           </div>
           <div className="space-y-2.5 text-xs">
-            <div className="p-3 rounded-xl bg-[#1E1713] border border-[#42342B] flex justify-between">
-              <span className="text-[#D5C9B4]">Login Username</span>
-              <span className="font-semibold text-[#F5EFE4]">{getDisplayUsername(profile)}</span>
+            <div className="p-3 rounded-xl bg-card border border-line flex justify-between">
+              <span className="text-muted">Login Username</span>
+              <span className="font-semibold text-ink">{getDisplayUsername(profile)}</span>
             </div>
-            <div className="p-3 rounded-xl bg-[#1E1713] border border-[#42342B] flex justify-between">
-              <span className="text-[#D5C9B4]">Authorised Role</span>
-              <span className="inline-flex items-center gap-1 font-semibold text-[#87A88D] uppercase">
-                <ShieldCheck className="w-3.5 h-3.5" />
+            <div className="p-3 rounded-xl bg-card border border-line flex justify-between">
+              <span className="text-muted">Authorised Role</span>
+              <span className="inline-flex items-center gap-1 font-semibold text-forest uppercase">
+                <ShieldCheck className="w-3.5 h-3.5 text-moss" />
                 {profile?.role_code}
               </span>
             </div>
-            <div className="p-3 rounded-xl bg-[#1E1713] border border-[#42342B] flex justify-between">
-              <span className="text-[#D5C9B4]">Account Status</span>
-              <span className="font-semibold text-[#BFE6CB]">
+            <div className="p-3 rounded-xl bg-card border border-line flex justify-between">
+              <span className="text-muted">Account Status</span>
+              <span className="font-semibold text-forest">
                 {profile?.is_active ? 'Active' : 'Inactive'}
               </span>
             </div>
           </div>
-          <p className="text-[11px] text-[#D5C9B4] leading-relaxed">
-            Enforced by database trigger <code className="font-mono-code">trg_protect_profile_role</code>{' '}
+          <p className="text-[11px] text-muted leading-relaxed">
+            Enforced by database trigger <code className="font-mono-code text-ink">trg_protect_profile_role</code>{' '}
             and strict two-account unique indexing.
           </p>
         </div>
       </section>
 
       {/* Topic Confidence Notes (Student editable; Professor read-only) */}
-      <section className="p-6 rounded-3xl bg-[#1E1713] border border-[#42342B] space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#42342B] pb-4">
+      <section className="academic-card p-6 rounded-3xl space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line pb-4">
           <div>
-            <h3 className="font-serif-academic text-2xl font-bold text-[#F5EFE4] flex items-center gap-2">
-              <BookOpen className="w-5 h-5 text-[#87A88D]" />
+            <h3 className="font-serif-academic text-2xl font-bold text-forest flex items-center gap-2">
+              <BookOpen className="w-5 h-5 text-moss" />
               Topic Confidence Notes
             </h3>
-            <p className="text-xs text-[#D5C9B4] mt-0.5">
+            <p className="text-xs text-muted mt-0.5">
               {role === 'student'
                 ? 'Record personal confidence notes for any topic across the 24 syllabus sessions.'
                 : 'Read-only view of the student’s topic confidence notes.'}
@@ -214,7 +214,7 @@ export function ProfileSettingsPage({
           <select
             value={selectedSessionId}
             onChange={(e) => setSelectedSessionId(e.target.value)}
-            className="px-3.5 py-2 rounded-xl bg-[#241C17]/80 border border-[#42342B] text-xs font-medium text-[#F5EFE4] max-w-full sm:max-w-xs"
+            className="academic-input px-3.5 py-2 rounded-xl text-xs font-medium max-w-full sm:max-w-xs"
           >
             {data.sessions.map((s) => (
               <option key={s.id} value={s.id}>
@@ -225,7 +225,7 @@ export function ProfileSettingsPage({
         </div>
 
         {topicMsg && (
-          <p className="text-xs text-[#87A88D] font-medium">{topicMsg}</p>
+          <p className="text-xs text-forest font-medium">{topicMsg}</p>
         )}
 
         <div className="space-y-2.5">
@@ -234,11 +234,11 @@ export function ProfileSettingsPage({
             return (
               <div
                 key={topic.id}
-                className="p-3.5 rounded-xl bg-[#241C17]/75 border border-[#42342B] flex flex-col sm:flex-row sm:items-center gap-3"
+                className="p-3.5 rounded-xl bg-ivory-muted border border-line flex flex-col sm:flex-row sm:items-center gap-3"
               >
                 <div className="sm:w-1/3">
-                  <p className="text-sm font-medium text-[#F5EFE4]">{topic.title}</p>
-                  <p className="text-[11px] text-[#D5C9B4]">
+                  <p className="text-sm font-medium text-ink">{topic.title}</p>
+                  <p className="text-[11px] text-muted">
                     {tp?.is_understood ? 'Marked understood ✓' : 'In study'}
                   </p>
                 </div>
@@ -255,14 +255,14 @@ export function ProfileSettingsPage({
                         ? 'Confidence note (e.g., Clear on Pavlov, need examples of extinction)...'
                         : 'No confidence note recorded yet.'
                     }
-                    className="flex-1 px-3 py-2 rounded-xl bg-[#1E1713] border border-[#42342B] text-xs disabled:opacity-80"
+                    className="academic-input flex-1 px-3 py-2 rounded-xl text-xs disabled:opacity-80"
                   />
                   {role === 'student' && (
                     <button
                       type="button"
                       disabled={savingTopicId === topic.id}
                       onClick={() => handleSaveTopicNote(topic.id)}
-                      className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-[#1C3329] border border-[#C9A45C]/50 text-[#F5EFE4] text-xs font-medium hover:bg-[#274437] shrink-0"
+                      className="btn-moss inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold shrink-0"
                     >
                       <Save className="w-3.5 h-3.5" />
                       {savingTopicId === topic.id ? 'Saving...' : 'Save Note'}

@@ -15,6 +15,7 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import {
   createPrivateSignedUrl,
+  findDuplicateEvidence,
   removeUnpreservedEvidence,
   uploadPrivateEvidence,
 } from '../lib/storage';
@@ -49,11 +50,11 @@ function PrivateMemoryThumbnail({
   }, [file.storage_path, isImage]);
 
   return (
-    <div className="group relative rounded-2xl overflow-hidden border border-[#42342B] bg-[#241C17] aspect-square">
+    <div className="group relative rounded-2xl overflow-hidden border border-line bg-ivory-muted aspect-square">
       <button
         type="button"
         onClick={onClick}
-        className="w-full h-full flex flex-col items-center justify-center hover:border-[#D49A9A] transition text-left"
+        className="w-full h-full flex flex-col items-center justify-center hover:border-moss transition text-left"
       >
         {isImage && url ? (
           <img
@@ -63,13 +64,13 @@ function PrivateMemoryThumbnail({
           />
         ) : (
           <div className="p-3 text-center space-y-1">
-            <Eye className="w-6 h-6 mx-auto text-[#87A88D]" />
-            <p className="text-[11px] font-medium text-[#F5EFE4] line-clamp-2">
+            <Eye className="w-6 h-6 mx-auto text-moss" />
+            <p className="text-[11px] font-medium text-ink line-clamp-2">
               {file.original_filename}
             </p>
           </div>
         )}
-        <span className="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded-full bg-[#14100D]/85 border border-[#C9A45C]/45 text-[#F5EFE4] text-[10px]">
+        <span className="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded-full bg-card/90 border border-sand text-forest font-medium text-[10px]">
           {file.evidence_category === 'certificate' ? 'Certificate' : 'Memory'}
         </span>
       </button>
@@ -80,7 +81,7 @@ function PrivateMemoryThumbnail({
             e.stopPropagation();
             onDelete();
           }}
-          className="absolute top-1.5 right-1.5 p-1.5 rounded-full bg-[#1E1713]/90 border border-[#D49A9A] text-[#F6C8CA] hover:bg-[#3F1F22] transition shadow-xs"
+          className="absolute top-1.5 right-1.5 p-1.5 rounded-full bg-card/95 border border-[var(--status-danger-border)] text-[var(--status-danger-text)] hover:bg-[var(--status-danger-bg)] transition shadow-xs"
           aria-label={`Delete ${file.original_filename}`}
           title="Delete unpreserved keepsake"
         >
@@ -237,12 +238,17 @@ export function WeeklyMemoriesPage({
 
   const handleUploadPhotoOrCert = async (files: FileList | null) => {
     if (!supabase || !files || files.length === 0 || !user || role !== 'student' || !selectedWeek) return;
+    const selected = files[0];
+    if (findDuplicateEvidence(weekMedia, selected)) {
+      setStatusMsg(`"${selected.name}" is already uploaded to this week's memory page.`);
+      return;
+    }
     setUploading(true);
     setStatusMsg(null);
     try {
       const memoryId = await ensureMemoryRecord();
       await uploadPrivateEvidence({
-        file: files[0],
+        file: selected,
         uploaderId: user.id,
         scope: 'memories',
         scopeFolder: `week-${selectedWeek.week_number}`,
@@ -295,23 +301,23 @@ export function WeeklyMemoriesPage({
   return (
     <div className="space-y-8">
       {/* Header */}
-      <section className="rounded-3xl bg-[#241C17] border border-[#42342B] p-6 sm:p-8">
+      <section className="academic-card rounded-3xl p-6 sm:p-8">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <p className="text-xs uppercase tracking-[0.2em] text-[#D49A9A] font-semibold flex items-center gap-1.5">
+            <p className="text-xs uppercase tracking-[0.2em] text-moss font-semibold flex items-center gap-1.5">
               <Camera className="w-4 h-4" />
               Weekly Completion Corner
             </p>
-            <h2 className="font-serif-academic text-3xl sm:text-4xl font-bold text-[#F5EFE4] mt-1">
+            <h2 className="font-serif-academic text-3xl sm:text-4xl font-bold text-forest mt-1">
               CAPTURE &amp; THERE YOU ARE!
             </h2>
-            <p className="text-sm text-[#D5C9B4] mt-1 max-w-2xl">
+            <p className="text-sm text-muted mt-1 max-w-2xl">
               Every week of your 12-week psychology journey holds its own memory page—preserving
               photographs, certificates, proud moments, lessons learned, and next-week intentions.
             </p>
           </div>
-          <div className="text-xs text-[#D5C9B4] bg-[#1E1713] border border-[#42342B] px-4 py-3 rounded-2xl">
-            <p className="font-semibold text-[#F5EFE4]">
+          <div className="text-xs text-muted bg-sage-soft border border-sage-mist/70 px-4 py-3 rounded-2xl">
+            <p className="font-semibold text-forest">
               {data.weeklyMemories.filter((m) => m.is_captured).length} / 12 Weeks Captured
             </p>
             <p>{data.weeklyReviews.filter((r) => r.status === 'acknowledged').length} Professor Acknowledged</p>
@@ -335,10 +341,10 @@ export function WeeklyMemoriesPage({
               }}
               className={`p-2.5 rounded-xl border text-center transition ${
                 active
-                  ? 'bg-[#1C3329] text-[#F5EFE4] border-[#87A88D] shadow-xs'
+                  ? 'bg-forest text-white border-forest shadow-xs'
                   : mem?.is_captured
-                    ? 'bg-[#332717]/85 border-[#C9A45C]/60 text-[#F5EFE4]'
-                    : 'bg-[#1E1713] border-[#42342B] text-[#D5C9B4] hover:bg-[#241C17]'
+                    ? 'bg-sand-soft border-sand text-forest hover:border-moss'
+                    : 'bg-card border-line text-muted hover:bg-sage-soft'
               }`}
             >
               <p className="text-xs font-bold">Wk {w.week_number}</p>
@@ -354,18 +360,18 @@ export function WeeklyMemoriesPage({
       {selectedWeek && (
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Left: Memory Reflection Form / Read-Only View */}
-          <div className="lg:col-span-7 p-6 rounded-3xl bg-[#1E1713] border border-[#42342B] space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#42342B] pb-4">
+          <div className="academic-card lg:col-span-7 p-6 rounded-3xl space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-4">
               <div>
-                <span className="text-xs uppercase tracking-wider font-semibold text-[#D49A9A]">
+                <span className="text-xs uppercase tracking-wider font-semibold text-moss">
                   Memory Page • Week {selectedWeek.week_number}
                 </span>
-                <h3 className="font-serif-academic text-2xl sm:text-3xl font-bold text-[#F5EFE4]">
+                <h3 className="font-serif-academic text-2xl sm:text-3xl font-bold text-forest">
                   {selectedWeek.title}
                 </h3>
               </div>
               {currentReview?.status === 'acknowledged' && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#163826] text-[#BFE6CB] text-xs font-semibold border border-[#87A88D]">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--status-success-bg)] text-[var(--status-success-text)] text-xs font-semibold border border-[var(--status-success-border)]">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   Professor Acknowledged
                 </span>
@@ -373,14 +379,14 @@ export function WeeklyMemoriesPage({
             </div>
 
             {statusMsg && (
-              <div className="p-3 rounded-xl bg-[#163826]/90 border border-[#87A88D] text-[#BFE6CB] text-xs">
+              <div className="p-3 rounded-xl bg-[var(--status-success-bg)] border border-[var(--status-success-border)] text-[var(--status-success-text)] text-xs">
                 {statusMsg}
               </div>
             )}
 
             <form onSubmit={handleSaveMemory} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#D5C9B4] mb-1">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
                   Achievement Description
                 </label>
                 <input
@@ -389,12 +395,12 @@ export function WeeklyMemoriesPage({
                   value={achievementDesc}
                   onChange={(e) => setAchievementDesc(e.target.value)}
                   placeholder="Headline milestone or breakthrough from this week..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#241C17]/80 border border-[#42342B] text-sm disabled:opacity-80"
+                  className="academic-input w-full px-3.5 py-2.5 rounded-xl text-sm disabled:opacity-80"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#D5C9B4] mb-1">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
                   Something Learned
                 </label>
                 <textarea
@@ -403,13 +409,13 @@ export function WeeklyMemoriesPage({
                   value={somethingLearned}
                   onChange={(e) => setSomethingLearned(e.target.value)}
                   placeholder="One insight that changed how you think about psychology..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#241C17]/80 border border-[#42342B] text-sm disabled:opacity-80"
+                  className="academic-input w-full px-3.5 py-2.5 rounded-xl text-sm disabled:opacity-80"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#D49A9A] mb-1 flex items-center gap-1">
-                  <Heart className="w-3.5 h-3.5" />
+                <label className="block text-xs font-semibold uppercase tracking-wider text-forest mb-1 flex items-center gap-1">
+                  <Heart className="w-3.5 h-3.5 text-moss" />
                   A Proud Moment
                 </label>
                 <textarea
@@ -418,12 +424,12 @@ export function WeeklyMemoriesPage({
                   value={proudMoment}
                   onChange={(e) => setProudMoment(e.target.value)}
                   placeholder="What are you quietly proud of accomplishing this week?"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#241C17]/80 border border-[#42342B] text-sm disabled:opacity-80"
+                  className="academic-input w-full px-3.5 py-2.5 rounded-xl text-sm disabled:opacity-80"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#D5C9B4] mb-1">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
                   Personal Reflection
                 </label>
                 <textarea
@@ -432,12 +438,12 @@ export function WeeklyMemoriesPage({
                   value={personalReflection}
                   onChange={(e) => setPersonalReflection(e.target.value)}
                   placeholder="Honest reflections on your energy, curiosity, and growth..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#241C17]/80 border border-[#42342B] text-sm disabled:opacity-80"
+                  className="academic-input w-full px-3.5 py-2.5 rounded-xl text-sm disabled:opacity-80"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#87A88D] mb-1">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-forest mb-1">
                   Next Week&apos;s Intention
                 </label>
                 <input
@@ -446,7 +452,7 @@ export function WeeklyMemoriesPage({
                   value={nextWeekIntention}
                   onChange={(e) => setNextWeekIntention(e.target.value)}
                   placeholder="One clear, gentle intention for the coming week..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#241C17]/80 border border-[#42342B] text-sm disabled:opacity-80"
+                  className="academic-input w-full px-3.5 py-2.5 rounded-xl text-sm disabled:opacity-80"
                 />
               </div>
 
@@ -455,7 +461,7 @@ export function WeeklyMemoriesPage({
                   <button
                     type="submit"
                     disabled={saving}
-                    className="inline-flex items-center gap-2 min-h-[42px] px-5 py-2.5 rounded-xl bg-[#1C3329] border border-[#C9A45C]/55 text-[#F5EFE4] text-sm font-medium hover:bg-[#274437] disabled:opacity-50"
+                    className="btn-moss inline-flex items-center gap-2 min-h-[42px] px-5 py-2.5 rounded-xl text-sm font-semibold disabled:opacity-50"
                   >
                     <Save className="w-4 h-4" />
                     {saving ? 'Saving Memory...' : 'Save Weekly Memory Page'}
@@ -465,7 +471,7 @@ export function WeeklyMemoriesPage({
                     <button
                       type="button"
                       onClick={() => setConfirmDeleteMemory(true)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#D49A9A] text-[#F6C8CA] text-xs font-medium hover:bg-[#3F1F22]"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[var(--status-danger-border)] text-[var(--status-danger-text)] bg-card text-xs font-medium hover:bg-[var(--status-danger-bg)]"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       Delete Week Memory
@@ -478,14 +484,14 @@ export function WeeklyMemoriesPage({
                         type="button"
                         disabled={saving}
                         onClick={handleDeleteMemory}
-                        className="px-3.5 py-2 rounded-xl bg-[#6E2628] text-[#F5EFE4] text-xs font-medium hover:bg-[#852E31]"
+                        className="px-3.5 py-2 rounded-xl bg-[#8A2C2C] text-white text-xs font-medium hover:bg-[#702222]"
                       >
                         Confirm Delete
                       </button>
                       <button
                         type="button"
                         onClick={() => setConfirmDeleteMemory(false)}
-                        className="px-3 py-2 rounded-xl bg-[#241C17] border border-[#42342B] text-xs text-[#F5EFE4]"
+                        className="btn-outline-sage px-3 py-2 rounded-xl text-xs"
                       >
                         Cancel
                       </button>
@@ -496,19 +502,20 @@ export function WeeklyMemoriesPage({
             </form>
 
             {/* Professor Acknowledgement Section */}
-            <div className="pt-4 border-t border-[#42342B]">
+            <div className="pt-4 border-t border-line">
               {role === 'professor' ? (
                 currentMemory ? (
-                  <form onSubmit={handleProfessorAcknowledge} className="space-y-3 p-4 rounded-2xl bg-[#241C17] border border-[#42342B]">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-[#87A88D]">
+                  <form onSubmit={handleProfessorAcknowledge} className="space-y-3 p-4 rounded-2xl bg-sage-soft/55 border border-sage-mist">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-forest">
                       Professor Weekly Acknowledgement
                     </p>
-                    <div className="flex flex-wrap gap-3 text-xs">
+                    <div className="flex flex-wrap gap-3 text-xs text-ink">
                       <label className="flex items-center gap-1.5 font-medium cursor-pointer">
                         <input
                           type="radio"
                           checked={profStatus === 'acknowledged'}
                           onChange={() => setProfStatus('acknowledged')}
+                          className="accent-[#6F7F4E]"
                         />
                         Acknowledge Weekly Completion
                       </label>
@@ -517,6 +524,7 @@ export function WeeklyMemoriesPage({
                           type="radio"
                           checked={profStatus === 'needs_reflection'}
                           onChange={() => setProfStatus('needs_reflection')}
+                          className="accent-[#6F7F4E]"
                         />
                         Invite Further Reflection
                       </label>
@@ -526,28 +534,28 @@ export function WeeklyMemoriesPage({
                       value={profNote}
                       onChange={(e) => setProfNote(e.target.value)}
                       placeholder="Write a warm, encouraging faculty note for this week..."
-                      className="w-full px-3 py-2 rounded-xl bg-[#1E1713] border border-[#42342B] text-sm"
+                      className="academic-input w-full px-3 py-2 rounded-xl text-sm"
                     />
                     <button
                       type="submit"
                       disabled={saving}
-                      className="px-4 py-2 rounded-xl bg-[#1C3329] border border-[#C9A45C]/55 text-[#F5EFE4] text-xs font-medium hover:bg-[#274437]"
+                      className="btn-moss px-4 py-2 rounded-xl text-xs font-semibold"
                     >
                       Save Weekly Review
                     </button>
                   </form>
                 ) : (
-                  <p className="text-xs text-[#D5C9B4] italic">
+                  <p className="text-xs text-muted italic">
                     Student has not captured a memory entry for Week {selectedWeek.week_number} yet.
                   </p>
                 )
               ) : (
                 currentReview && (
-                  <div className="p-4 rounded-2xl bg-[#163826]/70 border border-[#87A88D]/50 space-y-1">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-[#BFE6CB]">
+                  <div className="p-4 rounded-2xl bg-[var(--status-success-bg)] border border-[var(--status-success-border)] space-y-1">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[var(--status-success-text)]">
                       Professor&apos;s Weekly Note ({new Date(currentReview.acknowledged_at).toLocaleDateString()})
                     </p>
-                    <p className="text-sm text-[#F5EFE4]">
+                    <p className="text-sm text-ink">
                       {currentReview.professor_note || 'Weekly completion acknowledged.'}
                     </p>
                   </div>
@@ -557,21 +565,21 @@ export function WeeklyMemoriesPage({
           </div>
 
           {/* Right: Private Photographs & Certificates */}
-          <div className="lg:col-span-5 p-6 rounded-3xl bg-[#241C17]/85 border border-[#42342B] space-y-4">
+          <div className="academic-card lg:col-span-5 p-6 rounded-3xl space-y-4">
             <div className="flex items-center justify-between">
-              <h4 className="font-serif-academic text-2xl font-bold text-[#F5EFE4]">
+              <h4 className="font-serif-academic text-2xl font-bold text-forest">
                 Weekly Keepsakes ({weekMedia.length})
               </h4>
-              <Lock className="w-4 h-4 text-[#87A88D]" />
+              <Lock className="w-4 h-4 text-moss" />
             </div>
 
             {role === 'student' && (
-              <div className="p-4 rounded-2xl bg-[#1E1713] border border-[#42342B] space-y-2.5">
+              <div className="p-4 rounded-2xl bg-ivory-muted border border-line space-y-2.5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <select
                     value={uploadKind}
                     onChange={(e) => setUploadKind(e.target.value as 'weekly_memory' | 'certificate')}
-                    className="px-3 py-2 rounded-xl bg-[#241C17]/80 border border-[#42342B] text-xs"
+                    className="academic-input px-3 py-2 rounded-xl text-xs"
                   >
                     <option value="weekly_memory">Photograph / Keepsake</option>
                     <option value="certificate">Certificate</option>
@@ -581,11 +589,11 @@ export function WeeklyMemoriesPage({
                     value={uploadCaption}
                     onChange={(e) => setUploadCaption(e.target.value)}
                     placeholder="Caption..."
-                    className="px-3 py-2 rounded-xl bg-[#241C17]/80 border border-[#42342B] text-xs"
+                    className="academic-input px-3 py-2 rounded-xl text-xs"
                   />
                 </div>
-                <label className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border-2 border-dashed border-[#D49A9A] bg-[#1E1713] hover:bg-[#241C17] text-xs font-medium text-[#D49A9A] cursor-pointer">
-                  <ImagePlus className="w-4 h-4" />
+                <label className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border-2 border-dashed border-sage-mist bg-sage-soft/50 hover:bg-sage-soft text-xs font-semibold text-forest cursor-pointer transition">
+                  <ImagePlus className="w-4 h-4 text-moss" />
                   {uploading ? 'Uploading privately...' : 'Upload Photograph or Certificate'}
                   <input
                     type="file"
@@ -599,7 +607,7 @@ export function WeeklyMemoriesPage({
             )}
 
             {weekMedia.length === 0 ? (
-              <p className="text-xs text-[#D5C9B4] py-6 text-center">
+              <p className="text-xs text-muted py-6 text-center">
                 No photographs or certificates uploaded for Week {selectedWeek.week_number} yet.
               </p>
             ) : (
@@ -626,8 +634,8 @@ export function WeeklyMemoriesPage({
 
       {/* Chronological Weekly Memory Gallery */}
       <section className="space-y-4">
-        <h3 className="font-serif-academic text-2xl font-bold text-[#F5EFE4] flex items-center gap-2">
-          <Sparkles className="w-5 h-5 text-[#C9A45C]" />
+        <h3 className="font-serif-academic text-2xl font-bold text-forest flex items-center gap-2">
+          <Sparkles className="w-5 h-5 text-moss" />
           Chronological Weekly Memory Gallery
         </h3>
 
@@ -650,16 +658,16 @@ export function WeeklyMemoriesPage({
                 }}
                 className={`p-5 rounded-2xl border text-left transition flex flex-col justify-between ${
                   mem?.is_captured
-                    ? 'bg-[#1E1713] border-[#C9A45C]/60 hover:shadow-md'
-                    : 'bg-[#241C17]/65 border-[#42342B] opacity-80 hover:opacity-100'
+                    ? 'bg-card border-sand hover:border-moss shadow-2xs'
+                    : 'bg-ivory-muted border-line opacity-85 hover:opacity-100 hover:border-sage-mist'
                 }`}
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold uppercase tracking-wider text-[#D49A9A]">
+                    <span className="font-semibold uppercase tracking-wider text-moss">
                       Week {w.week_number}
                     </span>
-                    <span className="text-[#87A88D] font-medium">
+                    <span className="text-forest font-medium">
                       {rev?.status === 'acknowledged'
                         ? 'Acknowledged ✓'
                         : mem?.is_captured
@@ -667,30 +675,30 @@ export function WeeklyMemoriesPage({
                           : 'Not yet captured'}
                     </span>
                   </div>
-                  <h4 className="font-serif-academic text-xl font-bold text-[#F5EFE4]">
+                  <h4 className="font-serif-academic text-xl font-bold text-forest">
                     {w.title}
                   </h4>
                   {mem?.is_captured ? (
                     <>
                       {mem.achievement_description && (
-                        <p className="text-xs font-medium text-[#F5EFE4] line-clamp-2">
+                        <p className="text-xs font-medium text-ink line-clamp-2">
                           {mem.achievement_description}
                         </p>
                       )}
                       {mem.proud_moment && (
-                        <p className="text-xs italic text-[#D5C9B4] line-clamp-2">
+                        <p className="text-xs italic text-muted line-clamp-2">
                           &ldquo;{mem.proud_moment}&rdquo;
                         </p>
                       )}
                     </>
                   ) : (
-                    <p className="text-xs text-[#D5C9B4]">
+                    <p className="text-xs text-muted">
                       Click to open Week {w.week_number} memory page.
                     </p>
                   )}
                 </div>
                 {mem?.next_week_intention && (
-                  <p className="mt-3 pt-2 border-t border-[#42342B] text-[11px] text-[#87A88D] line-clamp-1">
+                  <p className="mt-3 pt-2 border-t border-line text-[11px] text-forest line-clamp-1">
                     Intention: {mem.next_week_intention}
                   </p>
                 )}

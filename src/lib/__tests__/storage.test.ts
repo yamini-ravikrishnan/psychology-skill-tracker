@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { formatFileSize, MAX_EVIDENCE_BYTES, validateEvidenceFile } from '../storage';
+import {
+  clearSignedUrlCache,
+  findDuplicateEvidence,
+  formatFileSize,
+  MAX_EVIDENCE_BYTES,
+  validateEvidenceFile,
+} from '../storage';
 
 describe('validateEvidenceFile', () => {
   it('accepts valid PDF and image files within 15 MB limit', () => {
@@ -30,5 +36,32 @@ describe('validateEvidenceFile', () => {
     expect(formatFileSize(512)).toBe('512 B');
     expect(formatFileSize(2048)).toBe('2.0 KB');
     expect(formatFileSize(2 * 1024 * 1024)).toBe('2.00 MB');
+  });
+
+  it('detects duplicate evidence uploads by filename, size, and MIME type', () => {
+    const existing = [
+      {
+        original_filename: 'Notes.PDF',
+        file_size_bytes: 1024,
+        mime_type: 'application/pdf',
+      },
+    ];
+    expect(
+      findDuplicateEvidence(existing, {
+        name: 'notes.pdf',
+        size: 1024,
+        type: 'application/pdf',
+      })
+    ).toEqual(existing[0]);
+
+    expect(
+      findDuplicateEvidence(existing, {
+        name: 'notes.pdf',
+        size: 2048,
+        type: 'application/pdf',
+      })
+    ).toBeNull();
+
+    expect(() => clearSignedUrlCache()).not.toThrow();
   });
 });
